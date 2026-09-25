@@ -2,14 +2,14 @@
 
 Web pública del ecosistema Optimeet para **usuarios externos**: personas ajenas a las
 organizaciones que quieren alquilar un espacio de coworking por horas o por el día. Es el
-cuarto proyecto, junto al [backend](../backend), el [panel admin](../admin-front) y la
-[app mobile de empleados](../mobile-front).
+cuarto proyecto, junto al [backend](https://github.com/NotNiico/backend), el [panel admin](https://github.com/NotNiico/admin-front) y la
+[app mobile de empleados](https://github.com/NotNiico/mobile-front).
 
 ---
 
 ## Descripción del proyecto
 
-SPA construida con **React 19 + TypeScript + Vite** que consume la [API de Optimeet](../backend).
+SPA construida con **React 19 + TypeScript + Vite** que consume la [API de Optimeet](https://github.com/NotNiico/backend).
 
 | Sección | Ruta | Función |
 |---------|------|---------|
@@ -19,12 +19,8 @@ SPA construida con **React 19 + TypeScript + Vite** que consume la [API de Optim
 | Esperando pago | `/reservations/:id/payment` | La reserva nace en `PendingPayment`; acá se confirma (en desarrollo, con un botón de simulación; en producción, MercadoPago) |
 | Mis reservas | `/reservations` | Estados, pago, cancelación |
 
-**Lo que esta web NO hace:** administración. Precios, horarios y aprobaciones se gestionan en
+**Lo que esta web no hace:** administración. Precios, horarios y aprobaciones se gestionan en
 el panel admin. Los empleados internos reservan desde la app mobile.
-
-Las decisiones de producto y diseño (qué se vende, cómo se cotiza, cómo se descubre un
-espacio, cómo se organiza la ficha) están en [`docs/coworking-tarifas-y-pagos.md`](../docs/coworking-tarifas-y-pagos.md).
-El contrato exacto con la API y las convenciones del repo, en [`CLAUDE.md`](./CLAUDE.md).
 
 ---
 
@@ -69,7 +65,7 @@ src/
 ## Requisitos previos
 
 - Node.js 18+ (recomendado LTS) y npm.
-- El [backend](../backend) corriendo en `http://localhost:5247`.
+- El [backend](https://github.com/NotNiico/backend) corriendo en `http://localhost:5247`.
 
 ## Instalación
 
