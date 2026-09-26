@@ -170,6 +170,33 @@ export function buildTheme() {
         },
       },
 
+      MuiCard: {
+        styleOverrides: {
+          root: { backgroundColor: "transparent" },
+        },
+      },
+
+      MuiCardActionArea: {
+        styleOverrides: {
+          root: {
+            "& .MuiCardActionArea-focusHighlight": { display: "none" },
+            "&:hover .space-card-name": { textDecoration: "underline", textUnderlineOffset: "4px" },
+          },
+        },
+      },
+
+      MuiCardContent: {
+        styleOverrides: {
+          root: { padding: "12px 0", "&:last-child": { paddingBottom: 0 } },
+        },
+      },
+
+      MuiCardMedia: {
+        styleOverrides: {
+          root: { backgroundColor: sand[200] },
+        },
+      },
+
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
