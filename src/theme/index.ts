@@ -1,0 +1,239 @@
+import { createTheme, alpha } from "@mui/material/styles";
+import type { TypographyVariantsOptions } from "@mui/material/styles";
+import { clay, common, fonts, ink, sand, status } from "./primitives";
+
+const SM = "@media (min-width:600px)";
+const MD = "@media (min-width:900px)";
+const LG = "@media (min-width:1200px)";
+
+const typography: TypographyVariantsOptions = {
+  fontFamily: fonts.text,
+  h1: { fontSize: 40, lineHeight: "44px", fontWeight: 700, letterSpacing: "-0.8px" },
+  h2: { fontSize: 28, lineHeight: "32px", fontWeight: 700, letterSpacing: "-0.3px" },
+  h3: { fontSize: 22, lineHeight: "26px", fontWeight: 700 },
+  h4: { fontSize: 18, lineHeight: "24px", fontWeight: 600 },
+  h5: { fontSize: 17, lineHeight: "22px", fontWeight: 600 },
+  h6: { fontSize: 15, lineHeight: "21px", fontWeight: 600 },
+  subtitle1: { fontSize: 17, lineHeight: "26px", fontWeight: 400 },
+  subtitle2: { fontSize: 15, lineHeight: "22px", fontWeight: 500 },
+  body1: { fontSize: 16, lineHeight: "25px" },
+  body2: { fontSize: 14, lineHeight: "21px" },
+  caption: { fontSize: 13, lineHeight: "18px" },
+  button: { fontSize: 14, lineHeight: "17px", fontWeight: 600, textTransform: "none", letterSpacing: 0 },
+
+  display: {
+    fontFamily: fonts.display,
+    fontWeight: 400,
+    fontSize: 52,
+    lineHeight: "50px",
+    letterSpacing: "-1px",
+    [SM]: { fontSize: 88, lineHeight: "82px", letterSpacing: "-1.8px" },
+    [MD]: { fontSize: 120, lineHeight: "110px", letterSpacing: "-2.4px" },
+    [LG]: { fontSize: 144, lineHeight: "132px", letterSpacing: "-3px" },
+  },
+  sectionTitle: {
+    fontFamily: fonts.display,
+    fontWeight: 400,
+    fontSize: 30,
+    lineHeight: "32px",
+    letterSpacing: "-0.3px",
+    [MD]: { fontSize: 42, lineHeight: "44px", letterSpacing: "-0.4px" },
+  },
+  metaText: { fontSize: 13, lineHeight: "19px" },
+};
+
+const VARIANT_MAPPING = {
+  display: "h1",
+  sectionTitle: "h2",
+  metaText: "span",
+} as const;
+
+export function buildTheme() {
+  return createTheme({
+    palette: {
+      mode: "light",
+      primary: { main: ink[900], contrastText: common.white },
+      secondary: { main: clay[500], contrastText: common.white },
+      background: { default: sand[50], paper: common.white },
+      text: {
+        primary: ink[900],
+        secondary: ink[500],
+        disabled: alpha(ink[500], 0.55),
+      },
+      divider: sand[200],
+      success: { main: status.success },
+      warning: { main: status.warning },
+      error: { main: status.error },
+      info: { main: clay[500] },
+    },
+
+    typography,
+    shape: { borderRadius: 0 },
+    spacing: 8,
+
+    components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          html: { scrollBehavior: "smooth" },
+          "@media (prefers-reduced-motion: reduce)": {
+            html: { scrollBehavior: "auto" },
+            "*, *::before, *::after": {
+              animationDuration: "0.01ms !important",
+              transitionDuration: "0.01ms !important",
+            },
+          },
+          body: {
+            backgroundColor: sand[50],
+            color: ink[900],
+            WebkitFontSmoothing: "antialiased",
+            MozOsxFontSmoothing: "grayscale",
+          },
+          img: { display: "block", maxWidth: "100%" },
+          ":focus-visible": {
+            outline: `2px solid ${ink[900]}`,
+            outlineOffset: 3,
+          },
+        },
+      },
+
+      MuiTypography: {
+        defaultProps: { variantMapping: VARIANT_MAPPING },
+        variants: [
+          {
+            props: { variant: "metaText" },
+            style: { color: ink[500] },
+          },
+        ],
+      },
+
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: {
+          root: {
+            borderRadius: 999,
+            padding: "10px 22px",
+            fontWeight: 600,
+            fontSize: 14,
+            lineHeight: "17px",
+            transition: "background-color 150ms ease, border-color 150ms ease, color 150ms ease",
+          },
+          contained: {
+            "&:hover": { backgroundColor: alpha(ink[900], 0.86) },
+            "&.Mui-disabled": {
+              backgroundColor: sand[200],
+              color: alpha(ink[500], 0.7),
+            },
+          },
+          outlined: {
+            borderColor: alpha(ink[900], 0.28),
+            color: ink[900],
+            "&:hover": { borderColor: ink[900], backgroundColor: alpha(ink[900], 0.04) },
+          },
+          text: {
+            color: ink[900],
+            "&:hover": { backgroundColor: alpha(ink[900], 0.05) },
+          },
+          sizeLarge: { padding: "14px 28px", fontSize: 15 },
+          sizeSmall: { padding: "7px 14px", fontSize: 13 },
+        },
+      },
+
+      MuiChip: {
+        styleOverrides: {
+          root: {
+            borderRadius: 999,
+            height: 36,
+            fontSize: 14,
+            fontWeight: 500,
+            backgroundColor: common.white,
+            border: `1px solid ${sand[200]}`,
+            color: ink[900],
+            transition: "background-color 150ms ease, border-color 150ms ease, color 150ms ease",
+            "& .MuiChip-label": { paddingLeft: 14, paddingRight: 14 },
+            "&.MuiChip-clickable:hover": { borderColor: ink[500], backgroundColor: common.white },
+            "&.Mui-focusVisible": { backgroundColor: common.white },
+          },
+          filled: {
+            "&.MuiChip-colorPrimary": {
+              backgroundColor: ink[900],
+              color: common.white,
+              borderColor: ink[900],
+              "&.MuiChip-clickable:hover": { backgroundColor: ink[900] },
+            },
+          },
+        },
+      },
+
+      MuiPaper: {
+        styleOverrides: {
+          root: { backgroundImage: "none", boxShadow: "none" },
+        },
+      },
+
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: 999,
+            backgroundColor: common.white,
+            fontSize: 14,
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: sand[200] },
+            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: ink[500] },
+            "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+              borderColor: ink[900],
+              borderWidth: 1,
+            },
+          },
+          input: { padding: "9px 16px" },
+        },
+      },
+
+      MuiSelect: {
+        styleOverrides: {
+          select: { paddingRight: "36px !important" },
+          icon: { color: ink[500], right: 10 },
+        },
+      },
+
+      MuiMenu: {
+        styleOverrides: {
+          paper: {
+            border: `1px solid ${sand[200]}`,
+            borderRadius: 12,
+            marginTop: 6,
+          },
+        },
+      },
+
+      MuiMenuItem: {
+        styleOverrides: {
+          root: {
+            fontSize: 14,
+            "&.Mui-selected": { backgroundColor: sand[50] },
+            "&.Mui-selected:hover": { backgroundColor: sand[50] },
+          },
+        },
+      },
+
+      MuiSkeleton: {
+        styleOverrides: {
+          root: { backgroundColor: sand[200] },
+        },
+      },
+
+      MuiLink: {
+        defaultProps: { underline: "hover" },
+        styleOverrides: {
+          root: { color: ink[900], textDecorationColor: clay[500] },
+        },
+      },
+
+      MuiDivider: {
+        styleOverrides: { root: { borderColor: sand[200] } },
+      },
+
+      MuiAlert: {
+        styleOverrides: { root: { borderRadius: 12, fontSize: 14 } },
+      },
+    },
+  });
+}
