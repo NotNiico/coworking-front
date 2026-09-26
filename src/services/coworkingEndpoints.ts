@@ -1,0 +1,79 @@
+import api from "./api";
+
+export type SpaceType = "Sala" | "Auditorio" | "Escritorio";
+
+export interface BusinessHoursDto {
+  dayOfWeek: number;
+  isOpen: boolean;
+  openTime: string;
+  closeTime: string;
+}
+
+export interface SpaceImageDto {
+  id: number;
+  url: string;
+  thumbnailUrl: string;
+  sortOrder: number;
+}
+
+export interface CoworkingSpaceDto {
+  id: number;
+  organizationId: number;
+  organizationName: string;
+  name: string;
+  description: string | null;
+  capacity: number;
+  type: SpaceType;
+  hasProjector: boolean;
+  hasSound: boolean;
+  requiresApproval: boolean;
+  minDurationMinutes: number;
+  maxDurationMinutes: number;
+  hourlyPrice: number;
+  dailyPrice: number | null;
+  currency: string;
+  businessHours: BusinessHoursDto[];
+  images: SpaceImageDto[];
+}
+
+export interface BusySlotDto {
+  startTime: string;
+  endTime: string;
+}
+
+export interface AvailabilityDto {
+  spaceId: number;
+  from: string;
+  to: string;
+  busySlots: BusySlotDto[];
+}
+
+export interface QuoteDto {
+  spaceId: number;
+  startTime: string;
+  endTime: string;
+  minutes: number;
+  hourlyPrice: number;
+  dailyPrice: number | null;
+  hourlySubtotal: number;
+  total: number;
+  currency: string;
+  dailyCapApplied: boolean;
+  fullDayMinutes: number | null;
+}
+
+export const getSpaces = () =>
+  api.get<CoworkingSpaceDto[]>("/coworking/spaces").then((r) => r.data);
+
+export const getSpace = (id: number) =>
+  api.get<CoworkingSpaceDto>(`/coworking/spaces/${id}`).then((r) => r.data);
+
+export const getAvailability = (id: number, from: string, to: string) =>
+  api
+    .get<AvailabilityDto>(`/coworking/spaces/${id}/availability`, { params: { from, to } })
+    .then((r) => r.data);
+
+export const getQuote = (id: number, start: string, end: string) =>
+  api
+    .get<QuoteDto>(`/coworking/spaces/${id}/quote`, { params: { start, end } })
+    .then((r) => r.data);
