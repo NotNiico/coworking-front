@@ -4,21 +4,38 @@ export function formatPesos(amount: number): string {
   return `$${amount.toLocaleString("es-AR", { maximumFractionDigits: 0 })}`;
 }
 
-export function hourlyLabel(space: Pick<CoworkingSpaceDto, "hourlyPrice">): string {
-  return `desde ${formatPesos(space.hourlyPrice)} la hora`;
+export function priceLines(space: Pick<CoworkingSpaceDto, "hourlyPrice" | "dailyPrice">): {
+  main: string;
+  secondary: string | null;
+} {
+  const hourly = `${formatPesos(space.hourlyPrice)} / hora`;
+  if (space.dailyPrice === null) return { main: hourly, secondary: null };
+  return { main: `Desde ${hourly}`, secondary: `${formatPesos(space.dailyPrice)} / día` };
 }
 
-export function dailyLabel(space: Pick<CoworkingSpaceDto, "dailyPrice">): string | null {
-  return space.dailyPrice === null ? null : `${formatPesos(space.dailyPrice)} el día`;
+export function capacityText(type: SpaceType, capacity: number): string {
+  if (type === "Escritorio") return capacity <= 1 ? "1 persona" : `${capacity} personas`;
+  return capacity <= 1 ? "1 persona" : `Hasta ${capacity} personas`;
 }
 
-export function capacityLabel(type: SpaceType, capacity: number): string {
-  if (type === "Escritorio") {
-    return capacity <= 1 ? "Escritorio individual" : `Escritorio para ${capacity}`;
-  }
-  return `${type} para ${capacity} ${capacity === 1 ? "persona" : "personas"}`;
+export function isSinglePerson(type: SpaceType, capacity: number): boolean {
+  return type === "Escritorio" || capacity <= 1;
 }
 
-export function approvalLabel(requiresApproval: boolean): string {
-  return requiresApproval ? "Con aprobación de la empresa" : "Reserva instantánea";
+export function amenityLabels(space: Pick<CoworkingSpaceDto, "hasProjector" | "hasSound">): string[] {
+  const out: string[] = [];
+  if (space.hasProjector) out.push("Proyector");
+  if (space.hasSound) out.push("Sonido");
+  return out;
 }
+
+export const BOOKING_MODE = {
+  instant: {
+    label: "Reserva instantánea",
+    help: "Tu reserva queda confirmada al pagar.",
+  },
+  approval: {
+    label: "Requiere aprobación",
+    help: "Pagás ahora y la empresa aprueba tu solicitud. Si no la aprueba, te devolvemos el total.",
+  },
+} as const;

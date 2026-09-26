@@ -181,6 +181,8 @@ export function buildTheme() {
           root: {
             "& .MuiCardActionArea-focusHighlight": { display: "none" },
             "&:hover .space-card-name": { textDecoration: "underline", textUnderlineOffset: "4px" },
+            "& .space-card-cta": { transition: "opacity 150ms ease" },
+            "&:hover .space-card-cta, &:focus-visible .space-card-cta": { opacity: 1 },
           },
         },
       },
@@ -237,6 +239,20 @@ export function buildTheme() {
             fontSize: 14,
             "&.Mui-selected": { backgroundColor: sand[50] },
             "&.Mui-selected:hover": { backgroundColor: sand[50] },
+          },
+        },
+      },
+
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: {
+            backgroundColor: ink[900],
+            color: common.white,
+            fontSize: 13,
+            lineHeight: "19px",
+            padding: "8px 12px",
+            borderRadius: 8,
+            maxWidth: 260,
           },
         },
       },
