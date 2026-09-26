@@ -181,7 +181,29 @@ export function buildTheme() {
           root: {
             "& .MuiCardActionArea-focusHighlight": { display: "none" },
             "&:hover .space-card-name": { textDecoration: "underline", textUnderlineOffset: "4px" },
-            "& .space-card-cta": { transition: "opacity 150ms ease" },
+            "& .space-card-media::after": {
+              content: '""',
+              position: "absolute",
+              inset: 0,
+              backgroundColor: alpha(common.black, 0.12),
+              opacity: 0,
+              transition: "opacity 250ms ease",
+              pointerEvents: "none",
+            },
+            "& .space-card-media .MuiCardMedia-root": {
+              transition: "transform 250ms ease",
+            },
+            "& .space-card-cta": {
+              color: common.white,
+              textShadow: `0 1px 2px ${alpha(common.black, 0.35)}`,
+              opacity: 0,
+              transition: "opacity 250ms ease",
+              zIndex: 1,
+            },
+            "&:hover .space-card-media::after, &:focus-visible .space-card-media::after": { opacity: 1 },
+            "&:hover .space-card-media .MuiCardMedia-root, &:focus-visible .space-card-media .MuiCardMedia-root": {
+              transform: "scale(1.03)",
+            },
             "&:hover .space-card-cta, &:focus-visible .space-card-cta": { opacity: 1 },
           },
         },

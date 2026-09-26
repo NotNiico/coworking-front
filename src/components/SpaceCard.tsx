@@ -4,7 +4,6 @@ import {
   CardActionArea,
   CardContent,
   CardMedia,
-  Chip,
   Stack,
   Tooltip,
   Typography,
@@ -31,7 +30,7 @@ export default function SpaceCard({ space }: { space: CoworkingSpaceDto }) {
   return (
     <Card>
       <CardActionArea component={RouterLink} to={`/spaces/${space.id}`}>
-        <Box sx={{ position: "relative" }}>
+        <Box className="space-card-media" sx={{ position: "relative", overflow: "hidden" }}>
           {image ? (
             <CardMedia
               component="img"
@@ -52,13 +51,13 @@ export default function SpaceCard({ space }: { space: CoworkingSpaceDto }) {
               </Typography>
             </CardMedia>
           )}
-          <Chip
-            label="Ver →"
-            size="small"
-            color="primary"
+          <Typography
+            component="span"
             className="space-card-cta"
-            sx={{ position: "absolute", right: 12, bottom: 12, opacity: 0 }}
-          />
+            sx={{ position: "absolute", right: 16, bottom: 14, fontSize: 14, lineHeight: "20px", fontWeight: 600 }}
+          >
+            Ver →
+          </Typography>
         </Box>
 
         <CardContent>
