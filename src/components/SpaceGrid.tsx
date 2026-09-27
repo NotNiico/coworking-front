@@ -1,4 +1,5 @@
 import { Button, Grid, Stack, Typography } from "@mui/material";
+import type { ReactNode } from "react";
 import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import SpaceCard from "./SpaceCard";
 import SpaceCardSkeleton from "./SpaceCardSkeleton";
@@ -8,11 +9,12 @@ interface SpaceGridProps {
   loading: boolean;
   error: boolean;
   onRetry: () => void;
+  emptyState?: ReactNode;
 }
 
 const COLUMNS = { xs: 12, sm: 6, md: 4 };
 
-export default function SpaceGrid({ spaces, loading, error, onRetry }: SpaceGridProps) {
+export default function SpaceGrid({ spaces, loading, error, onRetry, emptyState }: SpaceGridProps) {
   if (error) {
     return (
       <Stack spacing={2} sx={{ alignItems: "flex-start", py: 6 }}>
@@ -39,6 +41,7 @@ export default function SpaceGrid({ spaces, loading, error, onRetry }: SpaceGrid
   }
 
   if (spaces.length === 0) {
+    if (emptyState) return emptyState;
     return (
       <Typography variant="h4" component="p" color="text.secondary" sx={{ py: 6 }}>
         Todavía no hay espacios publicados.

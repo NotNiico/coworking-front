@@ -1,0 +1,91 @@
+import type { CoworkingSpaceDto, SpaceType } from "../services/coworkingEndpoints";
+
+export type SortKey = "recomendados" | "precio-asc" | "precio-desc" | "capacidad";
+
+export interface SpaceFilters {
+  type: SpaceType | null;
+  people: number | null;
+  maxPrice: number | null;
+  projector: boolean;
+  sound: boolean;
+  instant: boolean;
+  sort: SortKey;
+}
+
+export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: "recomendados", label: "Recomendados" },
+  { value: "precio-asc", label: "Precio: menor a mayor" },
+  { value: "precio-desc", label: "Precio: mayor a menor" },
+  { value: "capacidad", label: "Más personas" },
+];
+
+const SPACE_TYPES: SpaceType[] = ["Sala", "Escritorio", "Auditorio"];
+
+function positiveInt(value: string | null): number | null {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+export function parseFilters(params: URLSearchParams): SpaceFilters {
+  const type = params.get("tipo") as SpaceType | null;
+  const sort = params.get("orden") as SortKey | null;
+  return {
+    type: type && SPACE_TYPES.includes(type) ? type : null,
+    people: positiveInt(params.get("personas")),
+    maxPrice: positiveInt(params.get("precio")),
+    projector: params.get("proyector") === "1",
+    sound: params.get("sonido") === "1",
+    instant: params.get("instantanea") === "1",
+    sort: sort && SORT_OPTIONS.some((o) => o.value === sort) ? sort : "recomendados",
+  };
+}
+
+export function writeFilters(f: SpaceFilters): URLSearchParams {
+  const p = new URLSearchParams();
+  if (f.type) p.set("tipo", f.type);
+  if (f.people) p.set("personas", String(f.people));
+  if (f.maxPrice) p.set("precio", String(f.maxPrice));
+  if (f.projector) p.set("proyector", "1");
+  if (f.sound) p.set("sonido", "1");
+  if (f.instant) p.set("instantanea", "1");
+  if (f.sort !== "recomendados") p.set("orden", f.sort);
+  return p;
+}
+
+export function moreFiltersCount(f: SpaceFilters): number {
+  return [f.maxPrice !== null, f.projector, f.sound, f.instant].filter(Boolean).length;
+}
+
+export function isFiltering(f: SpaceFilters): boolean {
+  return f.type !== null || f.people !== null || moreFiltersCount(f) > 0;
+}
+
+export function applyFilters(spaces: CoworkingSpaceDto[], f: SpaceFilters): CoworkingSpaceDto[] {
+  const out = spaces.filter(
+    (s) =>
+      (!f.type || s.type === f.type) &&
+      (!f.people || s.capacity >= f.people) &&
+      (!f.maxPrice || s.hourlyPrice <= f.maxPrice) &&
+      (!f.projector || s.hasProjector) &&
+      (!f.sound || s.hasSound) &&
+      (!f.instant || !s.requiresApproval),
+  );
+
+  if (f.sort === "precio-asc") out.sort((a, b) => a.hourlyPrice - b.hourlyPrice);
+  if (f.sort === "precio-desc") out.sort((a, b) => b.hourlyPrice - a.hourlyPrice);
+  if (f.sort === "capacidad") out.sort((a, b) => b.capacity - a.capacity);
+  return out;
+}
+
+export function emptyHint(spaces: CoworkingSpaceDto[], f: SpaceFilters): string {
+  if (f.people) {
+    const biggest = Math.max(...spaces.map((s) => s.capacity));
+    if (biggest < f.people)
+      return `Ningún espacio tiene lugar para ${f.people} personas; el más grande es para ${biggest}.`;
+  }
+  if (f.maxPrice) {
+    const cheapest = Math.min(...spaces.map((s) => s.hourlyPrice));
+    if (cheapest > f.maxPrice) return "Ningún espacio entra en ese precio. Probá subiendo el tope.";
+  }
+  return "Ningún espacio cumple todos los filtros a la vez. Probá sacando alguno.";
+}
