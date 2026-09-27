@@ -98,7 +98,7 @@ export function buildTheme() {
             WebkitFontSmoothing: "antialiased",
             MozOsxFontSmoothing: "grayscale",
           },
-          img: { display: "block", maxWidth: "100%" },
+          img: { display: "block" },
           ":focus-visible": {
             outline: `2px solid ${ink[900]}`,
             outlineOffset: 3,

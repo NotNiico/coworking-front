@@ -1,6 +1,7 @@
 import { Button, Container, Link, Skeleton, Stack, Typography } from "@mui/material";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import { Link as RouterLink, useLocation, useParams } from "react-router-dom";
+import SpaceGallery from "../components/SpaceGallery";
 import SpaceHeader from "../components/SpaceHeader";
 import { useSpace } from "../hooks/useSpace";
 
@@ -62,7 +63,12 @@ export default function SpaceDetail() {
           </Stack>
         )}
 
-        {space && <SpaceHeader space={space} />}
+        {space && (
+          <Stack spacing={{ xs: 4, md: 5 }}>
+            <SpaceHeader space={space} />
+            <SpaceGallery space={space} />
+          </Stack>
+        )}
       </Stack>
     </Container>
   );
