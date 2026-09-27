@@ -31,6 +31,15 @@ const typography: TypographyVariantsOptions = {
     [MD]: { fontSize: 120, lineHeight: "110px", letterSpacing: "-2.4px" },
     [LG]: { fontSize: 144, lineHeight: "132px", letterSpacing: "-3px" },
   },
+  pageTitle: {
+    fontFamily: fonts.display,
+    fontWeight: 400,
+    fontSize: 40,
+    lineHeight: "42px",
+    letterSpacing: "-0.6px",
+    [MD]: { fontSize: 64, lineHeight: "64px", letterSpacing: "-1.2px" },
+    [LG]: { fontSize: 72, lineHeight: "72px", letterSpacing: "-1.4px" },
+  },
   sectionTitle: {
     fontFamily: fonts.display,
     fontWeight: 400,
@@ -44,6 +53,7 @@ const typography: TypographyVariantsOptions = {
 
 const VARIANT_MAPPING = {
   display: "h1",
+  pageTitle: "h1",
   sectionTitle: "h2",
   metaText: "span",
 } as const;

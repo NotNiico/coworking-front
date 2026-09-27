@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Explore from "./pages/Explore";
+import SpaceDetail from "./pages/SpaceDetail";
 
 export default function App() {
   return (
@@ -8,6 +9,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Explore />} />
+          <Route path="/spaces/:id" element={<SpaceDetail />} />
         </Route>
       </Routes>
     </BrowserRouter>
