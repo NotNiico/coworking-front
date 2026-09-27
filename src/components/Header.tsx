@@ -3,8 +3,8 @@ import { Link as RouterLink, NavLink } from "react-router-dom";
 import Wordmark from "./Wordmark";
 
 const NAV = [
-  { label: "Explorar", to: "/" },
-  { label: "Como funciona", to: "/#como-funciona" },
+  { label: "Explorar", to: "/", section: false },
+  { label: "Como funciona", to: "/#como-funciona", section: true },
 ];
 
 export default function Header() {
@@ -29,9 +29,9 @@ export default function Header() {
             {NAV.map((item) => (
               <Link
                 key={item.to}
-                component={NavLink}
+                component={item.section ? RouterLink : NavLink}
                 to={item.to}
-                end={item.to === "/"}
+                {...(item.section ? {} : { end: true })}
                 underline="none"
                 color="text.secondary"
                 sx={{ fontSize: 14, fontWeight: 500, "&:hover, &.active": { color: "text.primary" } }}

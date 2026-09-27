@@ -3,16 +3,18 @@ import type { ReactNode } from "react";
 
 interface SectionTitleProps {
   id?: string;
+  titleId?: string;
   children: ReactNode;
   aside?: ReactNode;
 }
 
-export default function SectionTitle({ id, children, aside }: SectionTitleProps) {
+export default function SectionTitle({ id, titleId, children, aside }: SectionTitleProps) {
   return (
     <Stack id={id} direction="row" sx={{ scrollMarginTop: 64 }}>
       <Box sx={{ flex: 1, bgcolor: "background.default" }} />
       <Container maxWidth="lg" disableGutters sx={{ display: "flex", flexShrink: 0 }}>
         <Typography
+          id={titleId}
           variant="sectionTitle"
           sx={{ bgcolor: "background.default", pl: { xs: 2, sm: 3 }, pr: { xs: 3, md: 6 }, py: { xs: 2.5, md: 3.5 } }}
         >

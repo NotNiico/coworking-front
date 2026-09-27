@@ -1,5 +1,6 @@
 import { Button, Container, Stack, Typography } from "@mui/material";
 import Hero from "../components/Hero";
+import HowItWorks from "../components/HowItWorks";
 import SectionTitle from "../components/SectionTitle";
 import SpaceFilterBar from "../components/SpaceFilterBar";
 import SpaceGrid from "../components/SpaceGrid";
@@ -76,6 +77,8 @@ export default function Explore() {
           }
         />
       </Container>
+
+      <HowItWorks spaces={spaces} />
     </>
   );
 }
