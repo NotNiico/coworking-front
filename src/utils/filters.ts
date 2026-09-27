@@ -4,7 +4,7 @@ export type SortKey = "recomendados" | "precio-asc" | "precio-desc" | "capacidad
 
 export interface SpaceFilters {
   type: SpaceType | null;
-  people: number | null;
+  capacity: number | null;
   maxPrice: number | null;
   projector: boolean;
   sound: boolean;
@@ -16,8 +16,10 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "recomendados", label: "Recomendados" },
   { value: "precio-asc", label: "Precio: menor a mayor" },
   { value: "precio-desc", label: "Precio: mayor a menor" },
-  { value: "capacidad", label: "Más personas" },
+  { value: "capacidad", label: "Más capacidad" },
 ];
+
+export const INDIVIDUAL = 1;
 
 const SPACE_TYPES: SpaceType[] = ["Sala", "Escritorio", "Auditorio"];
 
@@ -31,7 +33,7 @@ export function parseFilters(params: URLSearchParams): SpaceFilters {
   const sort = params.get("orden") as SortKey | null;
   return {
     type: type && SPACE_TYPES.includes(type) ? type : null,
-    people: positiveInt(params.get("personas")),
+    capacity: positiveInt(params.get("capacidad")),
     maxPrice: positiveInt(params.get("precio")),
     projector: params.get("proyector") === "1",
     sound: params.get("sonido") === "1",
@@ -43,7 +45,7 @@ export function parseFilters(params: URLSearchParams): SpaceFilters {
 export function writeFilters(f: SpaceFilters): URLSearchParams {
   const p = new URLSearchParams();
   if (f.type) p.set("tipo", f.type);
-  if (f.people) p.set("personas", String(f.people));
+  if (f.capacity) p.set("capacidad", String(f.capacity));
   if (f.maxPrice) p.set("precio", String(f.maxPrice));
   if (f.projector) p.set("proyector", "1");
   if (f.sound) p.set("sonido", "1");
@@ -52,19 +54,28 @@ export function writeFilters(f: SpaceFilters): URLSearchParams {
   return p;
 }
 
+export function capacityLabel(capacity: number): string {
+  return capacity === INDIVIDUAL ? "Individual" : `${capacity} o más personas`;
+}
+
+function matchesCapacity(space: CoworkingSpaceDto, capacity: number | null): boolean {
+  if (!capacity) return true;
+  return capacity === INDIVIDUAL ? space.capacity === INDIVIDUAL : space.capacity >= capacity;
+}
+
 export function moreFiltersCount(f: SpaceFilters): number {
   return [f.maxPrice !== null, f.projector, f.sound, f.instant].filter(Boolean).length;
 }
 
 export function isFiltering(f: SpaceFilters): boolean {
-  return f.type !== null || f.people !== null || moreFiltersCount(f) > 0;
+  return f.type !== null || f.capacity !== null || moreFiltersCount(f) > 0;
 }
 
 export function applyFilters(spaces: CoworkingSpaceDto[], f: SpaceFilters): CoworkingSpaceDto[] {
   const out = spaces.filter(
     (s) =>
       (!f.type || s.type === f.type) &&
-      (!f.people || s.capacity >= f.people) &&
+      matchesCapacity(s, f.capacity) &&
       (!f.maxPrice || s.hourlyPrice <= f.maxPrice) &&
       (!f.projector || s.hasProjector) &&
       (!f.sound || s.hasSound) &&
@@ -78,10 +89,13 @@ export function applyFilters(spaces: CoworkingSpaceDto[], f: SpaceFilters): Cowo
 }
 
 export function emptyHint(spaces: CoworkingSpaceDto[], f: SpaceFilters): string {
-  if (f.people) {
+  if (f.capacity === INDIVIDUAL && !spaces.some((s) => s.capacity === INDIVIDUAL)) {
+    return "No hay espacios individuales publicados. Probá con 2 o más personas.";
+  }
+  if (f.capacity && f.capacity > INDIVIDUAL) {
     const biggest = Math.max(...spaces.map((s) => s.capacity));
-    if (biggest < f.people)
-      return `Ningún espacio tiene lugar para ${f.people} personas; el más grande es para ${biggest}.`;
+    if (biggest < f.capacity)
+      return `Ningún espacio tiene lugar para ${f.capacity} personas; el más grande es para ${biggest}.`;
   }
   if (f.maxPrice) {
     const cheapest = Math.min(...spaces.map((s) => s.hourlyPrice));

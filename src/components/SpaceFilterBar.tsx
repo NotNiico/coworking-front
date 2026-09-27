@@ -16,7 +16,14 @@ import {
 } from "@mui/material";
 import TuneRounded from "@mui/icons-material/TuneRounded";
 import type { CoworkingSpaceDto, SpaceType } from "../services/coworkingEndpoints";
-import { moreFiltersCount, SORT_OPTIONS, type SortKey, type SpaceFilters } from "../utils/filters";
+import {
+  capacityLabel,
+  INDIVIDUAL,
+  moreFiltersCount,
+  SORT_OPTIONS,
+  type SortKey,
+  type SpaceFilters,
+} from "../utils/filters";
 import { formatPesos } from "../utils/format";
 
 interface SpaceFilterBarProps {
@@ -27,7 +34,7 @@ interface SpaceFilterBarProps {
   isFiltered: boolean;
 }
 
-const PEOPLE_OPTIONS = [2, 4, 6, 8, 10, 15, 20, 30, 50, 100];
+const GROUP_SIZES = [2, 4, 6, 8, 10, 15, 20, 30, 50, 100];
 const PRICE_STEP = 1000;
 
 interface PillSelectProps<T extends string | number> {
@@ -64,7 +71,10 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
 
   const types = [...new Set(spaces.map((s) => s.type))] as SpaceType[];
   const maxCapacity = Math.max(1, ...spaces.map((s) => s.capacity));
-  const peopleOptions = PEOPLE_OPTIONS.filter((n) => n <= maxCapacity);
+  const capacityOptions = [
+    ...(spaces.some((s) => s.capacity === INDIVIDUAL) ? [INDIVIDUAL] : []),
+    ...GROUP_SIZES.filter((n) => n <= maxCapacity),
+  ];
 
   const prices = spaces.map((s) => s.hourlyPrice);
   const priceMin = Math.floor(Math.min(...prices) / PRICE_STEP) * PRICE_STEP;
@@ -76,7 +86,8 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
 
   const active: { key: string; label: string; clear: Partial<SpaceFilters> }[] = [];
   if (filters.type) active.push({ key: "tipo", label: filters.type, clear: { type: null } });
-  if (filters.people) active.push({ key: "personas", label: `${filters.people}+ personas`, clear: { people: null } });
+  if (filters.capacity)
+    active.push({ key: "capacidad", label: capacityLabel(filters.capacity), clear: { capacity: null } });
   if (filters.maxPrice)
     active.push({ key: "precio", label: `Hasta ${formatPesos(filters.maxPrice)} / hora`, clear: { maxPrice: null } });
   if (filters.projector) active.push({ key: "proyector", label: "Proyector", clear: { projector: false } });
@@ -85,8 +96,12 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
 
   return (
     <Stack spacing={2}>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { sm: "center" } }}>
-        <Stack direction="row" spacing={1.5} useFlexGap sx={{ flexWrap: "wrap" }}>
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        spacing={{ xs: 2, md: 4 }}
+        sx={{ alignItems: { md: "center" }, justifyContent: "space-between" }}
+      >
+        <Stack direction="row" spacing={1.5} useFlexGap role="group" aria-label="Filtros" sx={{ flexWrap: "wrap" }}>
           {types.length > 1 && (
             <PillSelect
               label="Tipo de espacio"
@@ -96,13 +111,13 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
               onChange={(type) => onChange({ type })}
             />
           )}
-          {peopleOptions.length > 0 && (
+          {capacityOptions.length > 0 && (
             <PillSelect
-              label="Personas"
-              emptyLabel="Cualquier cantidad"
-              value={filters.people ?? ""}
-              options={peopleOptions.map((n) => ({ value: n, label: `${n} o más` }))}
-              onChange={(people) => onChange({ people })}
+              label="Capacidad"
+              emptyLabel="Cualquier capacidad"
+              value={filters.capacity ?? ""}
+              options={capacityOptions.map((n) => ({ value: n, label: capacityLabel(n) }))}
+              onChange={(capacity) => onChange({ capacity })}
             />
           )}
           <Badge badgeContent={extra} color="secondary" invisible={extra === 0}>
@@ -117,9 +132,12 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
           </Badge>
         </Stack>
 
-        <Stack direction="row" sx={{ ml: { sm: "auto" } }}>
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
+          <Typography variant="metaText" aria-hidden sx={{ whiteSpace: "nowrap" }}>
+            Ordenar por
+          </Typography>
           <PillSelect
-            label="Ordenar"
+            label="Ordenar por"
             value={filters.sort}
             options={SORT_OPTIONS}
             onChange={(sort) => onChange({ sort: (sort ?? "recomendados") as SortKey })}
