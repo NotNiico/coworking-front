@@ -29,6 +29,12 @@ export function amenityLabels(space: Pick<CoworkingSpaceDto, "hasProjector" | "h
   return out;
 }
 
+export const TYPE_PLURAL: Record<SpaceType, string> = {
+  Sala: "salas",
+  Escritorio: "escritorios",
+  Auditorio: "auditorios",
+};
+
 export const BOOKING_MODE = {
   instant: {
     label: "Reserva instantánea",

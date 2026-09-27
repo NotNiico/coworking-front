@@ -1,11 +1,17 @@
-import { ArrowRightAlt } from "@mui/icons-material";
-import { Button, Container, Link, Stack, Typography } from "@mui/material";
+import { Button, Container, Stack, Typography } from "@mui/material";
+import Hero from "../components/Hero";
 import SectionTitle from "../components/SectionTitle";
 import SpaceFilterBar from "../components/SpaceFilterBar";
 import SpaceGrid from "../components/SpaceGrid";
 import { useSpaceFilters } from "../hooks/useSpaceFilters";
 import { useSpaces } from "../hooks/useSpaces";
 import { applyFilters, emptyHint } from "../utils/filters";
+import type { SpaceType } from "../services/coworkingEndpoints";
+
+function scrollToSpaces() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("espacios")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+}
 
 export default function Explore() {
   const { spaces, loading, error, retry } = useSpaces();
@@ -22,19 +28,14 @@ export default function Explore() {
         ? "1 espacio"
         : `${spaces.length} espacios`;
 
+  const pickType = (type: SpaceType) => {
+    update({ type });
+    scrollToSpaces();
+  };
+
   return (
     <>
-      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-        <Typography variant="display">Trabajá en un espacio pensado para vos.</Typography>
-        <Link
-          href="#espacios"
-          underline="hover"
-          sx={{ display: "inline-flex", alignItems: "center", gap: 1, mt: 4, fontSize: 16, lineHeight: "25px" }}
-        >
-          Explorá espacios
-          <ArrowRightAlt />
-        </Link>
-      </Container>
+      <Hero spaces={spaces} onPick={pickType} />
 
       <SectionTitle
         id="espacios"
