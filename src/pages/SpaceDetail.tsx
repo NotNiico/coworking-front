@@ -1,8 +1,11 @@
-import { Button, Container, Link, Skeleton, Stack, Typography } from "@mui/material";
+import { Button, Container, Divider, Grid, Link, Skeleton, Stack, Typography } from "@mui/material";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import { Link as RouterLink, useLocation, useParams } from "react-router-dom";
+import SpaceDescription from "../components/SpaceDescription";
 import SpaceGallery from "../components/SpaceGallery";
 import SpaceHeader from "../components/SpaceHeader";
+import SpaceRules from "../components/SpaceRules";
+import WeeklySchedule from "../components/WeeklySchedule";
 import { useSpace } from "../hooks/useSpace";
 
 function BackToSpaces() {
@@ -67,6 +70,15 @@ export default function SpaceDetail() {
           <Stack spacing={{ xs: 4, md: 5 }}>
             <SpaceHeader space={space} />
             <SpaceGallery space={space} />
+            <Grid container spacing={{ xs: 6, md: 8 }} sx={{ pt: { xs: 2, md: 3 } }}>
+              <Grid size={{ xs: 12, md: 7 }}>
+                <Stack spacing={5} divider={<Divider flexItem />}>
+                  {space.description && <SpaceDescription description={space.description} />}
+                  <WeeklySchedule space={space} />
+                  <SpaceRules requiresApproval={space.requiresApproval} />
+                </Stack>
+              </Grid>
+            </Grid>
           </Stack>
         )}
       </Stack>

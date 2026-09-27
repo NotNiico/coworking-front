@@ -29,6 +29,16 @@ export function amenityLabels(space: Pick<CoworkingSpaceDto, "hasProjector" | "h
   return out;
 }
 
+export function formatDuration(minutes: number): string {
+  if (minutes % 60 === 0) return minutes === 60 ? "1 hora" : `${minutes / 60} horas`;
+  if (minutes > 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  return `${minutes} minutos`;
+}
+
+export const DAY_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
 export const TYPE_PLURAL: Record<SpaceType, string> = {
   Sala: "salas",
   Escritorio: "escritorios",
