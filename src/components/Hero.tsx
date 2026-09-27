@@ -1,7 +1,13 @@
 import { ArrowRightAlt } from "@mui/icons-material";
 import { Box, ButtonBase, CardMedia, Container, Grid, Link, Stack, Typography } from "@mui/material";
 import type { CoworkingSpaceDto, SpaceType } from "../services/coworkingEndpoints";
+import { useSpaceFilters } from "../hooks/useSpaceFilters";
 import { TYPE_PLURAL } from "../utils/format";
+
+function scrollToSpaces() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById("espacios")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+}
 
 interface HeroPick {
   type: SpaceType;
@@ -66,8 +72,14 @@ function Thumb({ pick, layout, width, onPick }: {
   );
 }
 
-export default function Hero({ spaces, onPick }: { spaces: CoworkingSpaceDto[]; onPick: (type: SpaceType) => void }) {
+export default function Hero({ spaces }: { spaces: CoworkingSpaceDto[] }) {
+  const { update } = useSpaceFilters();
   const picks = heroPicks(spaces);
+
+  const onPick = (type: SpaceType) => {
+    update({ type });
+    scrollToSpaces();
+  };
 
   return (
     <Box sx={{ bgcolor: "divider" }}>
