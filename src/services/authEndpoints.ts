@@ -1,0 +1,30 @@
+import api from "./api";
+
+export interface AuthResponseDto {
+  userId: number;
+  fullName: string;
+  email: string;
+  role: string;
+  token: string;
+  refreshToken: string;
+  mustChangePassword: boolean;
+}
+
+export interface UserDto {
+  id: number;
+  fullName: string;
+  email: string;
+  role: string;
+  organizationId: number | null;
+  organizationName: string | null;
+  isActive: boolean;
+  mustChangePassword: boolean;
+  createdAt: string;
+}
+
+export const login = (email: string, password: string) =>
+  api.post<AuthResponseDto>("/auth/login", { email, password }).then((r) => r.data);
+
+export const logout = (refreshToken: string) => api.post("/auth/logout", { refreshToken });
+
+export const getMe = () => api.get<UserDto>("/auth/me").then((r) => r.data);

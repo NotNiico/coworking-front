@@ -1,5 +1,6 @@
-﻿import { AppBar, Button, Container, Link, Stack, Toolbar } from "@mui/material";
+﻿import { AppBar, Container, Link, Stack, Toolbar } from "@mui/material";
 import { Link as RouterLink, NavLink } from "react-router-dom";
+import AccountMenu from "./AccountMenu";
 import Wordmark from "./Wordmark";
 
 const NAV = [
@@ -41,14 +42,9 @@ export default function Header() {
             ))}
           </Stack>
 
-          <Button
-            component={RouterLink}
-            to="/login"
-            variant="contained"
-            sx={{ ml: "auto", alignSelf: "stretch", borderRadius: 0, px: { xs: 2.5, sm: 3.5 } }}
-          >
-            Ingresar
-          </Button>
+          <Stack direction="row" sx={{ ml: "auto", alignSelf: "stretch", alignItems: "center" }}>
+            <AccountMenu />
+          </Stack>
         </Toolbar>
       </Container>
     </AppBar>
