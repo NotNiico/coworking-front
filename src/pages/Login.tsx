@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Container,
+  Divider,
   IconButton,
   InputAdornment,
   Link,
@@ -13,6 +14,7 @@ import {
 import VisibilityOffRounded from "@mui/icons-material/VisibilityOffRounded";
 import VisibilityRounded from "@mui/icons-material/VisibilityRounded";
 import { isAxiosError } from "axios";
+import SocialSignIn from "../components/SocialSignIn";
 import {
   Navigate,
   Link as RouterLink,
@@ -66,6 +68,10 @@ export default function Login() {
           registrarte.
         </Typography>
       </Stack>
+
+      <SocialSignIn />
+
+      <Divider sx={{ my: 4, color: "text.secondary", fontSize: 14 }}>O</Divider>
 
       <Stack component="form" onSubmit={submit} spacing={2.5} noValidate>
         {error && <Alert severity="error">{error}</Alert>}
