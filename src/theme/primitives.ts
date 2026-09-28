@@ -4,8 +4,13 @@ export const common = {
 } as const;
 
 export const sand = {
-  50: "#F6F2EA",
+  50: "#F7F4EE",
   200: "#D9D1C4",
+  300: "#D8D2C8",
+} as const;
+
+export const radius = {
+  control: 10,
 } as const;
 
 export const ink = {

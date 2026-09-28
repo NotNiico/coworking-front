@@ -1,6 +1,6 @@
 import { createTheme, alpha } from "@mui/material/styles";
 import type { TypographyVariantsOptions } from "@mui/material/styles";
-import { clay, common, fonts, ink, sand, status } from "./primitives";
+import { clay, common, fonts, ink, radius, sand, status } from "./primitives";
 
 const SM = "@media (min-width:600px)";
 const MD = "@media (min-width:900px)";
@@ -99,6 +99,7 @@ export function buildTheme() {
             MozOsxFontSmoothing: "grayscale",
           },
           img: { display: "block" },
+          "input::-ms-reveal, input::-ms-clear": { display: "none" },
           ":focus-visible": {
             outline: `2px solid ${ink[900]}`,
             outlineOffset: 3,
@@ -120,14 +121,16 @@ export function buildTheme() {
         defaultProps: { disableElevation: true },
         styleOverrides: {
           root: {
-            borderRadius: 999,
-            padding: "10px 22px",
+            borderRadius: radius.control,
+            padding: "10px 20px",
             fontWeight: 600,
-            fontSize: 14,
-            lineHeight: "17px",
+            fontSize: 15,
+            lineHeight: "20px",
             transition: "background-color 150ms ease, border-color 150ms ease, color 150ms ease",
           },
           contained: {
+            backgroundColor: ink[900],
+            color: common.white,
             "&:hover": { backgroundColor: alpha(ink[900], 0.86) },
             "&.Mui-disabled": {
               backgroundColor: sand[200],
@@ -143,8 +146,8 @@ export function buildTheme() {
             color: ink[900],
             "&:hover": { backgroundColor: alpha(ink[900], 0.05) },
           },
-          sizeLarge: { padding: "14px 28px", fontSize: 15 },
-          sizeSmall: { padding: "7px 14px", fontSize: 13 },
+          sizeLarge: { padding: "15px 28px", fontSize: 16, lineHeight: "20px" },
+          sizeSmall: { padding: "7px 14px", fontSize: 13, lineHeight: "18px" },
         },
       },
 
@@ -234,17 +237,41 @@ export function buildTheme() {
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 999,
+            borderRadius: radius.control,
             backgroundColor: common.white,
-            fontSize: 14,
-            "& .MuiOutlinedInput-notchedOutline": { borderColor: sand[200] },
+            fontSize: 16,
+            color: ink[900],
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: sand[300], padding: "0 11px" },
+            "&.MuiInputBase-sizeSmall": { fontSize: 14 },
+            "&.MuiInputBase-sizeSmall .MuiOutlinedInput-notchedOutline": { padding: "0 9px" },
             "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: ink[500] },
             "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-              borderColor: ink[900],
+              borderColor: clay[500],
               borderWidth: 1,
             },
           },
-          input: { padding: "9px 16px" },
+          input: {
+            padding: "14px 16px",
+            lineHeight: "22px",
+            height: 22,
+            ".MuiInputBase-sizeSmall &": { padding: "8px 14px", lineHeight: "20px", height: 20 },
+          },
+          adornedEnd: { paddingRight: 10 },
+        },
+      },
+
+      MuiInputLabel: {
+        styleOverrides: {
+          outlined: {
+            fontSize: 15,
+            lineHeight: "22px",
+            color: ink[500],
+            transform: "translate(16px, 14px) scale(1)",
+            "&.MuiInputLabel-sizeSmall": { fontSize: 14, lineHeight: "20px", transform: "translate(14px, 8px) scale(1)" },
+            "&.MuiInputLabel-shrink": { transform: "translate(16px, -10px) scale(0.8)" },
+            "&.MuiInputLabel-shrink.MuiInputLabel-sizeSmall": { transform: "translate(14px, -9px) scale(0.8)" },
+            "&.Mui-focused": { color: clay[500] },
+          },
         },
       },
 
