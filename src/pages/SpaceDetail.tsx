@@ -72,14 +72,14 @@ export default function SpaceDetail() {
             <SpaceHeader space={space} />
             <SpaceGallery space={space} />
             <Grid container spacing={{ xs: 6, md: 8 }} sx={{ pt: { xs: 2, md: 3 } }}>
-              <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 2, md: 1 } }}>
+              <Grid size={{ xs: 12, md: 7 }}>
                 <Stack spacing={5} divider={<Divider flexItem />}>
                   {space.description && <SpaceDescription description={space.description} />}
                   <WeeklySchedule space={space} />
                   <SpaceRules requiresApproval={space.requiresApproval} />
                 </Stack>
               </Grid>
-              <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
+              <Grid size={{ xs: 12, md: 5 }}>
                 <BookingPanel space={space} />
               </Grid>
             </Grid>

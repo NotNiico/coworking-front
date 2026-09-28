@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { getAvailability, type BusySlotDto, type CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import {
   buildDates,
   buildDurationOptions,
   buildSlots,
   busyIntervalsFor,
+  formatMinutes,
   isClosed,
   scheduleFor,
   toMinutes,
@@ -20,14 +22,21 @@ export interface BookingSelection {
   start: number;
 }
 
+function positiveInt(value: string | null): number | null {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+function timeParam(value: string | null): number | null {
+  return value && /^\d{2}:\d{2}$/.test(value) ? toMinutes(value) : null;
+}
+
 export function useBookingSelection(space: CoworkingSpaceDto) {
   const [busy, setBusy] = useState<BusySlotDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-
-  const [pickedDate, setPickedDate] = useState<string | null>(null);
-  const [pickedDuration, setPickedDuration] = useState<number | null>(null);
-  const [pickedStart, setPickedStart] = useState<number | null>(null);
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
 
   useEffect(() => {
     let ignore = false;
@@ -52,12 +61,29 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
     };
   }, [space.id]);
 
+  const write = useCallback(
+    (patch: Record<string, string | null>) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          for (const [key, value] of Object.entries(patch)) {
+            if (value === null) next.delete(key);
+            else next.set(key, value);
+          }
+          return next;
+        },
+        { replace: true, state: location.state },
+      ),
+    [setParams, location.state],
+  );
+
   const days = useMemo(
     () => buildDates(BOOKING_DAYS).map((d) => ({ ...d, closed: isClosed(space.businessHours, d.dow) })),
     [space.businessHours],
   );
 
-  const date = pickedDate ?? days.find((d) => !d.closed)?.iso ?? null;
+  const pickedDate = params.get("fecha");
+  const date = days.find((d) => d.iso === pickedDate && !d.closed)?.iso ?? days.find((d) => !d.closed)?.iso ?? null;
   const day = days.find((d) => d.iso === date) ?? null;
   const hours = day ? scheduleFor(space.businessHours, day.dow) : undefined;
   const openMinutes = hours?.isOpen ? toMinutes(hours.openTime) : 0;
@@ -68,6 +94,7 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
     [space.minDurationMinutes, space.maxDurationMinutes, openMinutes, closeMinutes],
   );
 
+  const pickedDuration = positiveInt(params.get("duracion"));
   const duration = pickedDuration !== null && durations.includes(pickedDuration) ? pickedDuration : null;
 
   const slots: Slot[] = useMemo(() => {
@@ -86,6 +113,7 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
     });
   }, [date, duration, busy, space.minDurationMinutes, openMinutes, closeMinutes]);
 
+  const pickedStart = timeParam(params.get("inicio"));
   const start = pickedStart !== null && slots.some((s) => s.start === pickedStart) ? pickedStart : null;
 
   const selection: BookingSelection | null =
@@ -96,19 +124,17 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
     failed,
     days,
     date,
-    selectDate: (iso: string) => {
-      setPickedDate(iso);
-      setPickedStart(null);
-    },
+    selectDate: (iso: string) => write({ fecha: iso, inicio: null }),
     durations,
     duration,
-    selectDuration: (minutes: number) => {
-      setPickedDuration(minutes);
-      setPickedStart(null);
-    },
+    selectDuration: (minutes: number) => write({ duracion: String(minutes), inicio: null }),
     slots,
     start,
-    selectStart: setPickedStart,
+    selectStart: (minutes: number) => write({ fecha: date, inicio: formatMinutes(minutes) }),
+    selectFullDay: (minutes: number) =>
+      write({ fecha: date, duracion: String(minutes), inicio: formatMinutes(openMinutes) }),
     selection,
   };
 }
+
+export type BookingState = ReturnType<typeof useBookingSelection>;

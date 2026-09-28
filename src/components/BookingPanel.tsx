@@ -1,144 +1,105 @@
-import type { ReactNode } from "react";
-import {
-  Button,
-  MenuItem,
-  Paper,
-  Select,
-  Skeleton,
-  Stack,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
+import { useState } from "react";
+import { Button, Drawer, GlobalStyles, IconButton, Paper, Stack, Typography } from "@mui/material";
+import CloseRounded from "@mui/icons-material/CloseRounded";
 import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import { useBookingSelection } from "../hooks/useBookingSelection";
-import { formatDuration, priceLines } from "../utils/format";
-import { dayLabel, formatMinutes } from "../utils/schedule";
+import { useQuote } from "../hooks/useQuote";
+import { formatDuration, formatPesos, priceLines } from "../utils/format";
+import BookingForm from "./BookingForm";
 
-function Step({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Stack spacing={1.25}>
-      <Typography variant="h6" component="h3">
-        {label}
-      </Typography>
-      {children}
-    </Stack>
-  );
-}
+const MOBILE_BAR = 80;
+const BELOW_MD = "@media (max-width:899.95px)";
 
 export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
   const booking = useBookingSelection(space);
+  const quote = useQuote(space.id, booking.selection);
   const price = priceLines(space);
-  const selectedDay = booking.days.find((d) => d.iso === booking.date);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const ready = booking.selection !== null && quote.quote !== null;
+
+  const priceHeader = (
+    <Stack spacing={0.5}>
+      <Typography sx={{ fontSize: 22, lineHeight: "28px", fontWeight: 700 }}>{price.main}</Typography>
+      {price.secondary && (
+        <Typography variant="body2" color="text.secondary">
+          {price.secondary}
+        </Typography>
+      )}
+    </Stack>
+  );
 
   return (
-    <Paper
-      component="aside"
-      aria-label="Reservar"
-      sx={{ position: { md: "sticky" }, top: { md: 88 }, p: { xs: 2.5, md: 3 }, border: 1, borderColor: "divider", borderRadius: 4 }}
-    >
-      <Stack spacing={3}>
-        <Stack spacing={0.5}>
-          <Typography sx={{ fontSize: 22, lineHeight: "28px", fontWeight: 700 }}>{price.main}</Typography>
-          {price.secondary && <Typography variant="body2" color="text.secondary">{price.secondary}</Typography>}
+    <>
+      <Paper
+        component="aside"
+        aria-label="Reservar"
+        sx={{
+          display: { xs: "none", md: "block" },
+          position: "sticky",
+          top: 88,
+          p: 3,
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 4,
+        }}
+      >
+        <Stack spacing={3}>
+          {priceHeader}
+          <BookingForm booking={booking} quote={quote} />
         </Stack>
+      </Paper>
 
-        {booking.failed && (
-          <Typography variant="body2" color="error">
-            No pudimos cargar la disponibilidad. Recargá la página para intentar de nuevo.
-          </Typography>
+      <GlobalStyles styles={{ [BELOW_MD]: { body: { paddingBottom: MOBILE_BAR } } }} />
+      <Paper
+        sx={{
+          display: { xs: "flex", md: "none" },
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: MOBILE_BAR,
+          zIndex: (t) => t.zIndex.appBar,
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 2.5,
+          borderTop: 1,
+          borderColor: "divider",
+          bgcolor: "background.default",
+        }}
+      >
+        {ready && quote.quote ? (
+          <Stack>
+            <Typography sx={{ fontSize: 18, lineHeight: "24px", fontWeight: 700 }}>{formatPesos(quote.quote.total)}</Typography>
+            <Typography variant="metaText">{formatDuration(quote.quote.minutes)}</Typography>
+          </Stack>
+        ) : (
+          <Stack>
+            <Typography sx={{ fontSize: 16, lineHeight: "22px", fontWeight: 700 }}>{price.main}</Typography>
+            {price.secondary && <Typography variant="metaText">{price.secondary}</Typography>}
+          </Stack>
         )}
-
-        <Step label="Día">
-          <ToggleButtonGroup
-            exclusive
-            value={booking.date}
-            onChange={(_, iso: string | null) => iso && booking.selectDate(iso)}
-            aria-label="Día"
-            className="booking-days"
-          >
-            {booking.days.map((d) => (
-              <ToggleButton key={d.iso} value={d.iso} disabled={d.closed} aria-label={dayLabel(d)}>
-                <Stack sx={{ alignItems: "center" }}>
-                  <Typography component="span" sx={{ fontSize: 12, lineHeight: "16px", textTransform: "capitalize" }}>
-                    {d.weekday}
-                  </Typography>
-                  <Typography component="span" sx={{ fontSize: 17, lineHeight: "22px", fontWeight: 700 }}>
-                    {d.day}
-                  </Typography>
-                </Stack>
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
-        </Step>
-
-        <Step label="Duración">
-          {booking.durations.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
-              Este día no alcanza para la reserva mínima.
-            </Typography>
-          ) : (
-            <Select<number | "">
-              size="small"
-              displayEmpty
-              value={booking.duration ?? ""}
-              onChange={(e) => booking.selectDuration(Number(e.target.value))}
-              inputProps={{ "aria-label": "Duración" }}
-              renderValue={(v: number | "") => (v === "" ? "Elegí cuánto tiempo" : formatDuration(v))}
-              sx={{ color: booking.duration === null ? "text.secondary" : "text.primary" }}
-            >
-              {booking.durations.map((m) => (
-                <MenuItem key={m} value={m}>
-                  {formatDuration(m)}
-                </MenuItem>
-              ))}
-            </Select>
-          )}
-        </Step>
-
-        {booking.duration !== null && (
-          <Step label="Horario">
-            {booking.loading ? (
-              <Skeleton variant="rounded" height={84} />
-            ) : booking.slots.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
-                No quedan horarios libres de {formatDuration(booking.duration)} este día. Probá con otro día o
-                con menos tiempo.
-              </Typography>
-            ) : (
-              <ToggleButtonGroup
-                exclusive
-                value={booking.start}
-                onChange={(_, start: number | null) => start !== null && booking.selectStart(start)}
-                aria-label="Horario de inicio"
-                className="booking-slots"
-              >
-                {booking.slots.map((s) => (
-                  <ToggleButton key={s.start} value={s.start} aria-label={`De ${s.label}`}>
-                    {formatMinutes(s.start)}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-            )}
-          </Step>
-        )}
-
-        {booking.selection && selectedDay && (
-          <Typography variant="body2" aria-live="polite">
-            <Typography component="span" variant="body2" sx={{ fontWeight: 600, textTransform: "capitalize" }}>
-              {dayLabel(selectedDay)}
-            </Typography>
-            {" · "}
-            {formatMinutes(booking.selection.start)} a {formatMinutes(booking.selection.start + booking.selection.duration)}
-            {" · "}
-            {formatDuration(booking.selection.duration)}
-          </Typography>
-        )}
-
-        <Button variant="contained" size="large" disabled fullWidth>
-          {booking.selection ? "Reservar" : "Elegí día, duración y horario"}
+        <Button variant="contained" onClick={() => setSheetOpen(true)}>
+          {ready ? "Cambiar horario" : "Elegir horario"}
         </Button>
-      </Stack>
-    </Paper>
+      </Paper>
+
+      <Drawer
+        anchor="bottom"
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        slotProps={{ paper: { sx: { borderTopLeftRadius: 16, borderTopRightRadius: 16, bgcolor: "background.default" } } }}
+      >
+        <Stack spacing={3} sx={{ p: 2.5, pb: 3 }}>
+          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+            {priceHeader}
+            <IconButton onClick={() => setSheetOpen(false)} aria-label="Cerrar">
+              <CloseRounded />
+            </IconButton>
+          </Stack>
+          <BookingForm booking={booking} quote={quote} />
+        </Stack>
+      </Drawer>
+    </>
   );
 }
