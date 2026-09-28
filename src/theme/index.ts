@@ -275,6 +275,45 @@ export function buildTheme() {
         },
       },
 
+      MuiToggleButtonGroup: {
+        styleOverrides: {
+          root: {
+            gap: 8,
+            flexWrap: "wrap",
+            "&.booking-days": { flexWrap: "nowrap", overflowX: "auto", paddingBottom: 4 },
+          },
+          grouped: {
+            margin: 0,
+            border: `1px solid ${sand[200]}`,
+            "&:not(:first-of-type)": { borderLeft: `1px solid ${sand[200]}`, marginLeft: 0 },
+            "&.Mui-disabled": { border: `1px solid ${sand[200]}` },
+          },
+        },
+      },
+
+      MuiToggleButton: {
+        styleOverrides: {
+          root: {
+            borderRadius: 12,
+            padding: "8px 14px",
+            fontSize: 14,
+            lineHeight: "20px",
+            fontWeight: 600,
+            textTransform: "none",
+            color: ink[900],
+            backgroundColor: common.white,
+            flexShrink: 0,
+            "&:hover": { backgroundColor: sand[50], borderColor: ink[500] },
+            "&.Mui-selected, &.Mui-selected:hover": {
+              backgroundColor: ink[900],
+              borderColor: ink[900],
+              color: common.white,
+            },
+            "&.Mui-disabled": { color: alpha(ink[500], 0.45), backgroundColor: "transparent" },
+          },
+        },
+      },
+
       MuiTooltip: {
         styleOverrides: {
           tooltip: {
