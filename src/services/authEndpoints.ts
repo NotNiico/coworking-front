@@ -25,6 +25,11 @@ export interface UserDto {
 export const login = (email: string, password: string) =>
   api.post<AuthResponseDto>("/auth/login", { email, password }).then((r) => r.data);
 
+export const registerExternal = (fullName: string, email: string, password: string) =>
+  api
+    .post<AuthResponseDto>("/auth/register/external", { fullName, email, password })
+    .then((r) => r.data);
+
 export const logout = (refreshToken: string) => api.post("/auth/logout", { refreshToken });
 
 export const getMe = () => api.get<UserDto>("/auth/me").then((r) => r.data);

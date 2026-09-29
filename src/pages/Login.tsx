@@ -4,25 +4,22 @@ import {
   Button,
   Container,
   Divider,
-  IconButton,
-  InputAdornment,
   Link,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
-import VisibilityOffRounded from "@mui/icons-material/VisibilityOffRounded";
-import VisibilityRounded from "@mui/icons-material/VisibilityRounded";
-import { isAxiosError } from "axios";
-import SocialSignIn from "../components/SocialSignIn";
 import {
   Navigate,
   Link as RouterLink,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
+import PasswordField from "../components/PasswordField";
+import SocialSignIn from "../components/SocialSignIn";
 import { useAuth } from "../context/auth";
-import { safeReturnTo } from "../utils/returnTo";
+import { apiErrorMessage } from "../utils/apiError";
+import { safeReturnTo, withReturnTo } from "../utils/returnTo";
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -30,9 +27,8 @@ export default function Login() {
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get("volver"));
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => params.get("email") ?? "");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,18 +42,12 @@ export default function Login() {
       await login(email.trim(), password);
       navigate(returnTo, { replace: true });
     } catch (err) {
-      const message = isAxiosError(err)
-        ? (err.response?.data as { message?: string } | undefined)?.message
-        : undefined;
       setError(
-        message ?? "No pudimos iniciar sesión. Probá de nuevo en un momento.",
+        apiErrorMessage(err, "No pudimos iniciar sesión. Probá de nuevo en un momento."),
       );
       setSubmitting(false);
     }
   };
-
-  const withReturn = (path: string) =>
-    returnTo === "/" ? path : `${path}?volver=${encodeURIComponent(returnTo)}`;
 
   return (
     <Container maxWidth="sm" sx={{ py: { xs: 6, md: 10 } }}>
@@ -84,37 +74,16 @@ export default function Login() {
           onChange={(e) => setEmail(e.target.value)}
           required
           fullWidth
-          autoFocus
+          autoFocus={!email}
         />
-        <TextField
+        <PasswordField
           label="Contraseña"
-          type={showPassword ? "text" : "password"}
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
           fullWidth
-          slotProps={{
-            input: {
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={
-                      showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
-                    }
-                    edge="end"
-                  >
-                    {showPassword ? (
-                      <VisibilityOffRounded />
-                    ) : (
-                      <VisibilityRounded />
-                    )}
-                  </IconButton>
-                </InputAdornment>
-              ),
-            },
-          }}
+          autoFocus={Boolean(email)}
         />
 
         <Link
@@ -145,7 +114,7 @@ export default function Login() {
           ¿No tenés cuenta?{" "}
           <Link
             component={RouterLink}
-            to={withReturn("/registro")}
+            to={withReturnTo("/registro", returnTo)}
             underline="hover"
           >
             Crear cuenta
