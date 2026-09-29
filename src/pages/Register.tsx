@@ -21,10 +21,9 @@ import { useAuth } from "../context/auth";
 import { registerExternal } from "../services/authEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { safeReturnTo, withReturnTo } from "../utils/returnTo";
+import { isEmail, MIN_PASSWORD } from "../utils/validation";
 
-const MIN_PASSWORD = 8;
 const MAX_NAME = 100;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Fields {
   fullName: string;
@@ -40,7 +39,7 @@ function validate(f: Fields): FieldErrors {
   if (!f.fullName.trim()) errors.fullName = "Escribí tu nombre.";
   else if (f.fullName.trim().length > MAX_NAME)
     errors.fullName = `Hasta ${MAX_NAME} caracteres.`;
-  if (!EMAIL_PATTERN.test(f.email.trim()))
+  if (!isEmail(f.email))
     errors.email = "Escribí un email válido.";
   if (f.password.length < MIN_PASSWORD)
     errors.password = `Tiene que tener al menos ${MIN_PASSWORD} caracteres.`;

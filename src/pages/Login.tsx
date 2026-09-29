@@ -88,7 +88,7 @@ export default function Login() {
 
         <Link
           component={RouterLink}
-          to="/olvide-mi-contrasena"
+          to={email.trim() ? `/olvide-mi-contrasena?email=${encodeURIComponent(email.trim())}` : "/olvide-mi-contrasena"}
           underline="hover"
           sx={{ alignSelf: "flex-start", fontSize: 14 }}
         >

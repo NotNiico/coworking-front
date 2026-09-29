@@ -1,0 +1,118 @@
+import { useState, type FormEvent } from "react";
+import { Alert, Button, Container, Stack, Typography } from "@mui/material";
+import { Link as RouterLink, useSearchParams } from "react-router-dom";
+import PasswordField from "../components/PasswordField";
+import { resetPassword } from "../services/authEndpoints";
+import { apiErrorStatus } from "../utils/apiError";
+import { MIN_PASSWORD } from "../utils/validation";
+
+function Message({ title, text, action }: { title: string; text: string; action: { label: string; to: string } }) {
+  return (
+    <Container maxWidth="sm" sx={{ py: { xs: 6, md: 10 } }}>
+      <Stack spacing={2.5} sx={{ alignItems: "flex-start" }}>
+        <Typography variant="pageTitle">{title}</Typography>
+        <Typography variant="body1" color="text.secondary">
+          {text}
+        </Typography>
+        <Button component={RouterLink} to={action.to} variant="contained" size="large">
+          {action.label}
+        </Button>
+      </Stack>
+    </Container>
+  );
+}
+
+export default function ResetPassword() {
+  const [params] = useSearchParams();
+  const token = params.get("token");
+
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [linkDead, setLinkDead] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!token || linkDead) {
+    return (
+      <Message
+        title="Este link ya no sirve"
+        text="Puede haber vencido (dura 1 hora) o ya haberse usado. Pedí uno nuevo y usalo apenas llegue."
+        action={{ label: "Pedir un link nuevo", to: "/olvide-mi-contrasena" }}
+      />
+    );
+  }
+
+  if (done) {
+    return (
+      <Message
+        title="Listo, tu contraseña cambió"
+        text="Ya podés iniciar sesión con la contraseña nueva."
+        action={{ label: "Iniciar sesión", to: "/login" }}
+      />
+    );
+  }
+
+  const passwordError = submitted && password.length < MIN_PASSWORD
+    ? `Tiene que tener al menos ${MIN_PASSWORD} caracteres.`
+    : undefined;
+  const confirmError = submitted && confirm !== password ? "Las contraseñas no coinciden." : undefined;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setError(null);
+    if (password.length < MIN_PASSWORD || confirm !== password) return;
+
+    setSubmitting(true);
+    try {
+      await resetPassword(token, password);
+      setDone(true);
+    } catch (err) {
+      if (apiErrorStatus(err) === 400) setLinkDead(true);
+      else setError("No pudimos cambiar la contraseña. Probá de nuevo en un momento.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <Container maxWidth="sm" sx={{ py: { xs: 6, md: 10 } }}>
+      <Stack spacing={1.5} sx={{ mb: 5 }}>
+        <Typography variant="pageTitle">Contraseña nueva</Typography>
+        <Typography variant="body1" color="text.secondary">
+          Elegí una contraseña de al menos {MIN_PASSWORD} caracteres.
+        </Typography>
+      </Stack>
+
+      <Stack component="form" onSubmit={submit} spacing={2.5} noValidate>
+        {error && <Alert severity="error">{error}</Alert>}
+        <PasswordField
+          label="Contraseña nueva"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={Boolean(passwordError)}
+          helperText={passwordError}
+          required
+          fullWidth
+          autoFocus
+        />
+        <PasswordField
+          label="Repetí la contraseña"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          error={Boolean(confirmError)}
+          helperText={confirmError}
+          required
+          fullWidth
+        />
+        <Button type="submit" variant="contained" size="large" fullWidth loading={submitting}>
+          Guardar contraseña
+        </Button>
+      </Stack>
+    </Container>
+  );
+}

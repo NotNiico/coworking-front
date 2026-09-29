@@ -30,6 +30,11 @@ export const registerExternal = (fullName: string, email: string, password: stri
     .post<AuthResponseDto>("/auth/register/external", { fullName, email, password })
     .then((r) => r.data);
 
+export const forgotPassword = (email: string) => api.post("/auth/forgot-password", { email });
+
+export const resetPassword = (token: string, newPassword: string) =>
+  api.post("/auth/reset-password", { token, newPassword });
+
 export const logout = (refreshToken: string) => api.post("/auth/logout", { refreshToken });
 
 export const getMe = () => api.get<UserDto>("/auth/me").then((r) => r.data);
