@@ -29,9 +29,16 @@ function Step({ label, children }: { label: string; children: ReactNode }) {
 interface BookingFormProps {
   booking: BookingState;
   quote: QuoteState;
+  onReserve: (() => void) | null;
+  needsSignIn: boolean;
 }
 
-export default function BookingForm({ booking, quote }: BookingFormProps) {
+export default function BookingForm({
+  booking,
+  quote,
+  onReserve,
+  needsSignIn,
+}: BookingFormProps) {
   const selectedDay = booking.days.find((d) => d.iso === booking.date);
   const q = quote.quote;
   const fullDayAvailable =
@@ -45,7 +52,8 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
     <Stack spacing={3}>
       {booking.failed && (
         <Typography variant="body2" color="error">
-          No pudimos cargar la disponibilidad. Recargá la página para intentar de nuevo.
+          No pudimos cargar la disponibilidad. Recargá la página para intentar
+          de nuevo.
         </Typography>
       )}
 
@@ -58,12 +66,27 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
           className="booking-days"
         >
           {booking.days.map((d) => (
-            <ToggleButton key={d.iso} value={d.iso} disabled={d.closed} aria-label={dayLabel(d)}>
+            <ToggleButton
+              key={d.iso}
+              value={d.iso}
+              disabled={d.closed}
+              aria-label={dayLabel(d)}
+            >
               <Stack sx={{ alignItems: "center" }}>
-                <Typography component="span" sx={{ fontSize: 12, lineHeight: "16px", textTransform: "capitalize" }}>
+                <Typography
+                  component="span"
+                  sx={{
+                    fontSize: 12,
+                    lineHeight: "16px",
+                    textTransform: "capitalize",
+                  }}
+                >
                   {d.weekday}
                 </Typography>
-                <Typography component="span" sx={{ fontSize: 17, lineHeight: "22px", fontWeight: 700 }}>
+                <Typography
+                  component="span"
+                  sx={{ fontSize: 17, lineHeight: "22px", fontWeight: 700 }}
+                >
                   {d.day}
                 </Typography>
               </Stack>
@@ -84,8 +107,13 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
             value={booking.duration ?? ""}
             onChange={(e) => booking.selectDuration(Number(e.target.value))}
             inputProps={{ "aria-label": "Duración" }}
-            renderValue={(v: number | "") => (v === "" ? "Elegí cuánto tiempo" : formatDuration(v))}
-            sx={{ color: booking.duration === null ? "text.secondary" : "text.primary" }}
+            renderValue={(v: number | "") =>
+              v === "" ? "Elegí cuánto tiempo" : formatDuration(v)
+            }
+            sx={{
+              color:
+                booking.duration === null ? "text.secondary" : "text.primary",
+            }}
           >
             {booking.durations.map((m) => (
               <MenuItem key={m} value={m}>
@@ -102,18 +130,24 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
             <Skeleton variant="rounded" height={84} />
           ) : booking.slots.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              No quedan horarios libres de {formatDuration(booking.duration)} este día. Probá con otro día o con
-              menos tiempo.
+              No quedan horarios libres de {formatDuration(booking.duration)}{" "}
+              este día. Probá con otro día o con menos tiempo.
             </Typography>
           ) : (
             <ToggleButtonGroup
               exclusive
               value={booking.start}
-              onChange={(_, start: number | null) => start !== null && booking.selectStart(start)}
+              onChange={(_, start: number | null) =>
+                start !== null && booking.selectStart(start)
+              }
               aria-label="Horario de inicio"
             >
               {booking.slots.map((s) => (
-                <ToggleButton key={s.start} value={s.start} aria-label={`De ${s.label}`}>
+                <ToggleButton
+                  key={s.start}
+                  value={s.start}
+                  aria-label={`De ${s.label}`}
+                >
                   {formatMinutes(s.start)}
                 </ToggleButton>
               ))}
@@ -125,13 +159,23 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
       {booking.selection && selectedDay && (
         <Stack spacing={1.5}>
           <Divider />
-          <Typography variant="body2" color="text.secondary" sx={{ textTransform: "none" }}>
-            <Typography component="span" variant="body2" sx={{ textTransform: "capitalize" }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ textTransform: "none" }}
+          >
+            <Typography
+              component="span"
+              variant="body2"
+              sx={{ textTransform: "capitalize" }}
+            >
               {dayLabel(selectedDay)}
             </Typography>
             {" · "}
             {formatMinutes(booking.selection.start)} a{" "}
-            {formatMinutes(booking.selection.start + booking.selection.duration)}
+            {formatMinutes(
+              booking.selection.start + booking.selection.duration,
+            )}
           </Typography>
 
           {quote.loading && <Skeleton width={200} height={28} />}
@@ -144,13 +188,23 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
 
           {q && (
             <Stack spacing={0.75} aria-live="polite">
-              <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "baseline" }}>
-                <Typography variant="body1">{formatDuration(q.minutes)}</Typography>
-                <Typography sx={{ fontSize: 22, lineHeight: "28px", fontWeight: 700 }}>{formatPesos(q.total)}</Typography>
+              <Stack
+                direction="row"
+                sx={{ justifyContent: "space-between", alignItems: "baseline" }}
+              >
+                <Typography variant="body1">
+                  {formatDuration(q.minutes)}
+                </Typography>
+                <Typography
+                  sx={{ fontSize: 22, lineHeight: "28px", fontWeight: 700 }}
+                >
+                  {formatPesos(q.total)}
+                </Typography>
               </Stack>
               {q.dailyCapApplied && (
                 <Typography variant="metaText">
-                  A {formatPesos(q.hourlyPrice)} / hora serían {formatPesos(q.hourlySubtotal)}; se aplica el precio por día.
+                  A {formatPesos(q.hourlyPrice)} / hora serían{" "}
+                  {formatPesos(q.hourlySubtotal)}; se aplica el precio por día.
                 </Typography>
               )}
               {fullDayAvailable && q.fullDayMinutes !== null && (
@@ -158,9 +212,14 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
                   variant="text"
                   size="small"
                   onClick={() => booking.selectFullDay(q.fullDayMinutes!)}
-                  sx={{ alignSelf: "flex-start", px: 0, color: "secondary.main" }}
+                  sx={{
+                    alignSelf: "flex-start",
+                    px: 0,
+                    color: "secondary.main",
+                  }}
                 >
-                  Por el mismo precio, llevate el día completo ({formatDuration(q.fullDayMinutes)})
+                  Por el mismo precio, llevate el día completo (
+                  {formatDuration(q.fullDayMinutes)})
                 </Button>
               )}
             </Stack>
@@ -168,9 +227,24 @@ export default function BookingForm({ booking, quote }: BookingFormProps) {
         </Stack>
       )}
 
-      <Button variant="contained" size="large" fullWidth disabled>
-        {booking.selection ? "Reservar" : "Elegí día, duración y horario"}
-      </Button>
+      <Stack spacing={1}>
+        <Button
+          variant="contained"
+          size="large"
+          fullWidth
+          disabled={!booking.selection || !q || !onReserve}
+          onClick={onReserve ?? undefined}
+        >
+          {booking.selection ? "Reservar" : "Elegí día, duración y horario"}
+        </Button>
+        {needsSignIn && booking.selection && q && (
+          <Typography variant="metaText" sx={{ textAlign: "center" }}>
+            Para completar la reserva, iniciá sesión o creá una cuenta. Tu
+            selección se guardará y podrás continuar desde donde la dejaste.
+            guardará.{" "}
+          </Typography>
+        )}
+      </Stack>
     </Stack>
   );
 }

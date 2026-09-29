@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Button, Drawer, GlobalStyles, IconButton, Paper, Stack, Typography } from "@mui/material";
 import CloseRounded from "@mui/icons-material/CloseRounded";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/auth";
 import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
+import { withReturnTo } from "../utils/returnTo";
 import { useBookingSelection } from "../hooks/useBookingSelection";
 import { useQuote } from "../hooks/useQuote";
 import { formatDuration, formatPesos, priceLines } from "../utils/format";
@@ -16,6 +19,12 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
   const price = priceLines(space);
   const [sheetOpen, setSheetOpen] = useState(false);
   const ready = booking.selection !== null && quote.quote !== null;
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+
+  const needsSignIn = !user;
+  const reserve = needsSignIn ? () => navigate(withReturnTo("/login", pathname + search)) : null;
 
   const priceHeader = (
     <Stack spacing={0.5}>
@@ -45,7 +54,7 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
       >
         <Stack spacing={3}>
           {priceHeader}
-          <BookingForm booking={booking} quote={quote} />
+          <BookingForm booking={booking} quote={quote} onReserve={reserve} needsSignIn={needsSignIn} />
         </Stack>
       </Paper>
 
@@ -79,9 +88,15 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
             {price.secondary && <Typography variant="metaText">{price.secondary}</Typography>}
           </Stack>
         )}
-        <Button variant="contained" onClick={() => setSheetOpen(true)}>
-          {ready ? "Cambiar horario" : "Elegir horario"}
-        </Button>
+        {ready && reserve ? (
+          <Button variant="contained" onClick={reserve}>
+            Reservar
+          </Button>
+        ) : (
+          <Button variant="contained" onClick={() => setSheetOpen(true)}>
+            {ready ? "Cambiar horario" : "Elegir horario"}
+          </Button>
+        )}
       </Paper>
 
       <Drawer
@@ -97,7 +112,7 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
               <CloseRounded />
             </IconButton>
           </Stack>
-          <BookingForm booking={booking} quote={quote} />
+          <BookingForm booking={booking} quote={quote} onReserve={reserve} needsSignIn={needsSignIn} />
         </Stack>
       </Drawer>
     </>
