@@ -4,6 +4,7 @@ import { AuthProvider } from "./context/AuthProvider";
 import Explore from "./pages/Explore";
 import ForgotPassword from "./pages/ForgotPassword";
 import Login from "./pages/Login";
+import MyReservations from "./pages/MyReservations";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import Reservation from "./pages/Reservation";
@@ -18,6 +19,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Explore />} />
             <Route path="/spaces/:id" element={<SpaceDetail />} />
+            <Route path="/mis-reservas" element={<MyReservations />} />
             <Route path="/reservas/:id" element={<Reservation />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Register />} />

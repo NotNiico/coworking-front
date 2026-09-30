@@ -113,6 +113,11 @@ export const createReservation = (spaceId: number, startTime: string, endTime: s
     .post<CoworkingReservationDto>("/coworking/reservations", { spaceId, startTime, endTime })
     .then((r) => r.data);
 
+export const getMyReservations = () =>
+  api.get<CoworkingReservationDto[]>("/coworking/reservations").then((r) => r.data);
+
+export const cancelReservation = (id: number) => api.delete(`/coworking/reservations/${id}`);
+
 export const getReservation = (id: number) =>
   api.get<CoworkingReservationDto>(`/coworking/reservations/${id}`).then((r) => r.data);
 

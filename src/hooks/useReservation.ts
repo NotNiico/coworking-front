@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { getReservation, type CoworkingReservationDto } from "../services/coworkingEndpoints";
 import { apiErrorStatus } from "../utils/apiError";
+import { isAwaitingPayment } from "../utils/reservations";
 
 export type ReservationLoadError = "not-found" | "failed";
 
 const POLL_MS = 5000;
-
-export function isAwaitingPayment(reservation: CoworkingReservationDto, now: number): boolean {
-  return (
-    reservation.status === "PendingPayment" &&
-    reservation.holdUntil !== null &&
-    new Date(reservation.holdUntil).getTime() > now
-  );
-}
 
 export function useReservation(id: number, enabled: boolean, now: number) {
   const [reservation, setReservation] = useState<CoworkingReservationDto | null>(null);

@@ -46,6 +46,9 @@ export default function AccountMenu() {
       >
         <ListItemText primary={user.fullName} secondary={user.email} sx={{ px: 2, py: 1 }} />
         <Divider />
+        <MenuItem component={RouterLink} to="/mis-reservas" onClick={() => setAnchor(null)}>
+          Mis reservas
+        </MenuItem>
         <MenuItem
           onClick={async () => {
             setAnchor(null);

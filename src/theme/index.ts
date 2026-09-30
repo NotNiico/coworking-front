@@ -302,6 +302,36 @@ export function buildTheme() {
         },
       },
 
+      MuiTabs: {
+        styleOverrides: {
+          root: { minHeight: 44 },
+          indicator: { height: 2, backgroundColor: ink[900] },
+        },
+      },
+
+      MuiTab: {
+        styleOverrides: {
+          root: {
+            minHeight: 44,
+            minWidth: 0,
+            padding: "10px 0",
+            marginRight: 28,
+            fontSize: 15,
+            lineHeight: "22px",
+            fontWeight: 600,
+            textTransform: "none",
+            color: ink[500],
+            "&.Mui-selected": { color: ink[900] },
+          },
+        },
+      },
+
+      MuiDialog: {
+        styleOverrides: {
+          paper: { borderRadius: 16, padding: 8 },
+        },
+      },
+
       MuiToggleButtonGroup: {
         styleOverrides: {
           root: {

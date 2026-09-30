@@ -21,7 +21,9 @@ import {
 import ReservationSummary from "../components/ReservationSummary";
 import { useAuth } from "../context/auth";
 import { useNow } from "../hooks/useNow";
-import { isAwaitingPayment, useReservation } from "../hooks/useReservation";
+import { useReservation } from "../hooks/useReservation";
+import CancelReservationDialog from "../components/CancelReservationDialog";
+import { isAwaitingPayment, isUpcoming } from "../utils/reservations";
 import {
   devConfirmReservation,
   type CoworkingReservationDto,
@@ -249,6 +251,7 @@ export default function Reservation() {
           awaiting={awaiting}
           now={now}
           onChange={replace}
+          onCancelled={retry}
         />
       )}
     </Container>
@@ -260,14 +263,18 @@ function ReservationView({
   awaiting,
   now,
   onChange,
+  onCancelled,
 }: {
   reservation: CoworkingReservationDto;
   awaiting: boolean;
   now: number;
   onChange: (r: CoworkingReservationDto) => void;
+  onCancelled: () => void;
 }) {
+  const [cancelOpen, setCancelOpen] = useState(false);
   const copy = statusCopy(reservation, awaiting);
   const holdLapsed = reservation.status === "PendingPayment" && !awaiting;
+  const cancellable = isUpcoming(reservation, now);
 
   return (
     <Stack spacing={4}>
@@ -309,14 +316,31 @@ function ReservationView({
       {!awaiting && !holdLapsed && reservation.status !== "Expired" && (
         <Button
           component={RouterLink}
-          to="/#espacios"
+          to="/mis-reservas"
           variant="outlined"
           size="large"
           fullWidth
         >
-          Ver otros espacios
+          Ver mis reservas
         </Button>
       )}
+
+      {cancellable && (
+        <Button
+          variant="text"
+          color="error"
+          onClick={() => setCancelOpen(true)}
+          sx={{ alignSelf: "center" }}
+        >
+          Cancelar reserva
+        </Button>
+      )}
+
+      <CancelReservationDialog
+        reservationId={cancelOpen ? reservation.id : null}
+        onClose={() => setCancelOpen(false)}
+        onCancelled={onCancelled}
+      />
     </Stack>
   );
 }
