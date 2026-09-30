@@ -214,14 +214,10 @@ export default function BookingForm({
               )}
               {fullDayAvailable && q.fullDayMinutes !== null && (
                 <Button
-                  variant="text"
+                  variant="inline"
                   size="small"
+                  color="secondary"
                   onClick={() => booking.selectFullDay(q.fullDayMinutes!)}
-                  sx={{
-                    alignSelf: "flex-start",
-                    px: 0,
-                    color: "secondary.main",
-                  }}
                 >
                   Por el mismo precio, podés reservar el día completo (
                   {formatDuration(q.fullDayMinutes)})
