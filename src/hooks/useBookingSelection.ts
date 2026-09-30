@@ -35,6 +35,7 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
   const [busy, setBusy] = useState<BusySlotDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [params, setParams] = useSearchParams();
   const location = useLocation();
 
@@ -59,7 +60,9 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
     return () => {
       ignore = true;
     };
-  }, [space.id]);
+  }, [space.id, attempt]);
+
+  const reloadAvailability = useCallback(() => setAttempt((n) => n + 1), []);
 
   const write = useCallback(
     (patch: Record<string, string | null>) =>
@@ -122,6 +125,7 @@ export function useBookingSelection(space: CoworkingSpaceDto) {
   return {
     loading,
     failed,
+    reloadAvailability,
     days,
     date,
     selectDate: (iso: string) => write({ fecha: iso, inicio: null }),

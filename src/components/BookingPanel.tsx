@@ -3,11 +3,13 @@ import { Button, Drawer, GlobalStyles, IconButton, Paper, Stack, Typography } fr
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
-import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
+import { createReservation, type CoworkingSpaceDto } from "../services/coworkingEndpoints";
+import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { withReturnTo } from "../utils/returnTo";
 import { useBookingSelection } from "../hooks/useBookingSelection";
 import { useQuote } from "../hooks/useQuote";
 import { formatDuration, formatPesos, priceLines } from "../utils/format";
+import { toServerTime } from "../utils/schedule";
 import BookingForm from "./BookingForm";
 
 const MOBILE_BAR = 80;
@@ -23,8 +25,39 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
 
+  const [reserving, setReserving] = useState(false);
+  const [failure, setFailure] = useState<{ search: string; message: string } | null>(null);
+  const reserveError = failure && failure.search === search ? failure.message : null;
+
   const needsSignIn = !user;
-  const reserve = needsSignIn ? () => navigate(withReturnTo("/login", pathname + search)) : null;
+
+  const createAndOpen = async () => {
+    const selection = booking.selection;
+    if (!selection) return;
+    setReserving(true);
+    setFailure(null);
+    try {
+      const reservation = await createReservation(
+        space.id,
+        toServerTime(selection.date, selection.start),
+        toServerTime(selection.date, selection.start + selection.duration),
+      );
+      navigate(`/reservas/${reservation.id}`);
+    } catch (err) {
+      const conflict = apiErrorStatus(err) === 409;
+      setFailure({
+        search,
+        message: conflict
+          ? "El horario seleccionado ya no está disponible. Elegí otro horario."
+          : apiErrorMessage(err, "No se pudo crear la reserva. Intentá nuevamente en unos minutos."),
+      });
+      if (conflict) booking.reloadAvailability();
+      setSheetOpen(true);
+      setReserving(false);
+    }
+  };
+
+  const reserve = needsSignIn ? () => navigate(withReturnTo("/login", pathname + search)) : createAndOpen;
 
   const priceHeader = (
     <Stack spacing={0.5}>
@@ -54,7 +87,14 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
       >
         <Stack spacing={3}>
           {priceHeader}
-          <BookingForm booking={booking} quote={quote} onReserve={reserve} needsSignIn={needsSignIn} />
+          <BookingForm
+            booking={booking}
+            quote={quote}
+            onReserve={reserve}
+            reserving={reserving}
+            reserveError={reserveError}
+            needsSignIn={needsSignIn}
+          />
         </Stack>
       </Paper>
 
@@ -88,13 +128,13 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
             {price.secondary && <Typography variant="metaText">{price.secondary}</Typography>}
           </Stack>
         )}
-        {ready && reserve ? (
-          <Button variant="contained" onClick={reserve}>
+        {ready ? (
+          <Button variant="contained" onClick={reserve} loading={reserving}>
             Reservar
           </Button>
         ) : (
           <Button variant="contained" onClick={() => setSheetOpen(true)}>
-            {ready ? "Cambiar horario" : "Elegir horario"}
+            Elegir horario
           </Button>
         )}
       </Paper>
@@ -112,7 +152,14 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
               <CloseRounded />
             </IconButton>
           </Stack>
-          <BookingForm booking={booking} quote={quote} onReserve={reserve} needsSignIn={needsSignIn} />
+          <BookingForm
+            booking={booking}
+            quote={quote}
+            onReserve={reserve}
+            reserving={reserving}
+            reserveError={reserveError}
+            needsSignIn={needsSignIn}
+          />
         </Stack>
       </Drawer>
     </>

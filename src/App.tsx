@@ -6,6 +6,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
+import Reservation from "./pages/Reservation";
 import ResetPassword from "./pages/ResetPassword";
 import SpaceDetail from "./pages/SpaceDetail";
 
@@ -17,6 +18,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Explore />} />
             <Route path="/spaces/:id" element={<SpaceDetail />} />
+            <Route path="/reservas/:id" element={<Reservation />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Register />} />
             <Route path="/olvide-mi-contrasena" element={<ForgotPassword />} />

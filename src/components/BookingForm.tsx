@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  Alert,
   Button,
   Divider,
   MenuItem,
@@ -29,7 +30,9 @@ function Step({ label, children }: { label: string; children: ReactNode }) {
 interface BookingFormProps {
   booking: BookingState;
   quote: QuoteState;
-  onReserve: (() => void) | null;
+  onReserve: () => void;
+  reserving: boolean;
+  reserveError: string | null;
   needsSignIn: boolean;
 }
 
@@ -37,6 +40,8 @@ export default function BookingForm({
   booking,
   quote,
   onReserve,
+  reserving,
+  reserveError,
   needsSignIn,
 }: BookingFormProps) {
   const selectedDay = booking.days.find((d) => d.iso === booking.date);
@@ -228,12 +233,14 @@ export default function BookingForm({
       )}
 
       <Stack spacing={1}>
+        {reserveError && <Alert severity="error">{reserveError}</Alert>}
         <Button
           variant="contained"
           size="large"
           fullWidth
-          disabled={!booking.selection || !q || !onReserve}
-          onClick={onReserve ?? undefined}
+          disabled={!booking.selection || !q}
+          loading={reserving}
+          onClick={onReserve}
         >
           {booking.selection ? "Reservar" : "Elegí día, duración y horario"}
         </Button>
@@ -241,7 +248,12 @@ export default function BookingForm({
           <Typography variant="metaText" sx={{ textAlign: "center" }}>
             Para completar la reserva, iniciá sesión o creá una cuenta. Tu
             selección se guardará y podrás continuar desde donde la dejaste.
-            guardará.{" "}
+          </Typography>
+        )}
+        {!needsSignIn && booking.selection && q && (
+          <Typography variant="metaText" sx={{ textAlign: "center" }}>
+            El horario queda reservado durante 15 minutos para completar el
+            pago.
           </Typography>
         )}
       </Stack>
