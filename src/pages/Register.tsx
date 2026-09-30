@@ -36,13 +36,13 @@ type FieldErrors = Partial<Record<keyof Fields, string>>;
 
 function validate(f: Fields): FieldErrors {
   const errors: FieldErrors = {};
-  if (!f.fullName.trim()) errors.fullName = "Escribí tu nombre.";
+  if (!f.fullName.trim()) errors.fullName = "Ingresá tu nombre.";
   else if (f.fullName.trim().length > MAX_NAME)
-    errors.fullName = `Hasta ${MAX_NAME} caracteres.`;
+    errors.fullName = `Máximo ${MAX_NAME} caracteres.`;
   if (!isEmail(f.email))
-    errors.email = "Escribí un email válido.";
+    errors.email = "Ingresá un email válido.";
   if (f.password.length < MIN_PASSWORD)
-    errors.password = `Tiene que tener al menos ${MIN_PASSWORD} caracteres.`;
+    errors.password = `Debe tener al menos ${MIN_PASSWORD} caracteres.`;
   if (f.confirm !== f.password)
     errors.confirm = "Las contraseñas no coinciden.";
   return errors;
@@ -96,7 +96,7 @@ export default function Register() {
         setError(
           apiErrorMessage(
             err,
-            "No pudimos crear tu cuenta. Probá de nuevo en un momento.",
+            "No se pudo crear la cuenta. Intentá nuevamente en unos minutos.",
           ),
         );
       setSubmitting(false);

@@ -48,7 +48,7 @@ export default function SpaceDetail() {
           <Stack spacing={2} sx={{ alignItems: "flex-start", py: 6 }}>
             <Typography variant="pageTitle">Este espacio ya no está publicado.</Typography>
             <Typography variant="body1" color="text.secondary">
-              Puede que la empresa lo haya quitado o que el link esté mal escrito.
+              Es posible que la empresa lo haya retirado o que el enlace sea incorrecto.
             </Typography>
             <Button component={RouterLink} to="/#espacios" variant="contained">
               Ver todos los espacios
@@ -59,7 +59,7 @@ export default function SpaceDetail() {
         {!loading && error === "failed" && (
           <Stack spacing={2} sx={{ alignItems: "flex-start", py: 6 }}>
             <Typography variant="h4" component="p">
-              No pudimos cargar este espacio.
+              No se pudo cargar este espacio.
             </Typography>
             <Button variant="outlined" onClick={retry}>
               Reintentar

@@ -19,7 +19,7 @@ export default function SpaceGrid({ spaces, loading, error, onRetry, emptyState 
     return (
       <Stack spacing={2} sx={{ alignItems: "flex-start", py: 6 }}>
         <Typography variant="h4" component="p">
-          No pudimos cargar los espacios.
+          No se pudieron cargar los espacios.
         </Typography>
         <Button variant="outlined" onClick={onRetry}>
           Reintentar

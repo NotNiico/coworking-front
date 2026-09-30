@@ -26,7 +26,7 @@ export default function ForgotPassword() {
       await forgotPassword(email.trim());
       setSent(true);
     } catch (err) {
-      setError(apiErrorMessage(err, "No pudimos enviar el link. Probá de nuevo en un momento."));
+      setError(apiErrorMessage(err, "No se pudo enviar el enlace. Intentá nuevamente en unos minutos."));
     } finally {
       setSubmitting(false);
     }
@@ -44,8 +44,9 @@ export default function ForgotPassword() {
         <Stack spacing={2.5} sx={{ alignItems: "flex-start" }}>
           <Typography variant="pageTitle">Revisá tu email</Typography>
           <Typography variant="body1" color="text.secondary">
-            Si hay una cuenta con <strong>{email.trim()}</strong>, te mandamos un link para crear una
-            contraseña nueva. Vence en 1 hora. Si no lo ves, mirá en spam.
+            Si existe una cuenta asociada a <strong>{email.trim()}</strong>, te enviamos un enlace para
+            crear una nueva contraseña. El enlace vence en 1 hora. Si no lo encontrás, revisá la
+            carpeta de spam.
           </Typography>
           <Button variant="outlined" onClick={() => setSent(false)}>
             Usar otro email
@@ -61,7 +62,7 @@ export default function ForgotPassword() {
       <Stack spacing={1.5} sx={{ mb: 5 }}>
         <Typography variant="pageTitle">¿Olvidaste tu contraseña?</Typography>
         <Typography variant="body1" color="text.secondary">
-          Escribí el email de tu cuenta y te mandamos un link para crear una nueva.
+          Ingresá el email de tu cuenta y te enviaremos un enlace para crear una nueva contraseña.
         </Typography>
       </Stack>
 
@@ -74,13 +75,13 @@ export default function ForgotPassword() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           error={invalid}
-          helperText={invalid ? "Escribí un email válido." : undefined}
+          helperText={invalid ? "Ingresá un email válido." : undefined}
           required
           fullWidth
           autoFocus
         />
         <Button type="submit" variant="contained" size="large" fullWidth loading={submitting}>
-          Enviar link
+          Enviar enlace
         </Button>
         <Typography variant="body2" sx={{ textAlign: "center", pt: 1 }}>
           {backToLogin}

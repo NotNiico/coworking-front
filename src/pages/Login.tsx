@@ -43,7 +43,7 @@ export default function Login() {
       navigate(returnTo, { replace: true });
     } catch (err) {
       setError(
-        apiErrorMessage(err, "No pudimos iniciar sesión. Probá de nuevo en un momento."),
+        apiErrorMessage(err, "No se pudo iniciar sesión. Intentá nuevamente en unos minutos."),
       );
       setSubmitting(false);
     }
@@ -54,7 +54,7 @@ export default function Login() {
       <Stack spacing={1.5} sx={{ mb: 5 }}>
         <Typography variant="pageTitle">Iniciar sesión</Typography>
         <Typography variant="body1" color="text.secondary">
-          Iniciá sesión para reservar. Explorá espacios y precios sin
+          Iniciá sesión para reservar. Podés consultar espacios y precios sin
           registrarte.
         </Typography>
       </Stack>

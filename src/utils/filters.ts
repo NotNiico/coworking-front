@@ -90,16 +90,16 @@ export function applyFilters(spaces: CoworkingSpaceDto[], f: SpaceFilters): Cowo
 
 export function emptyHint(spaces: CoworkingSpaceDto[], f: SpaceFilters): string {
   if (f.capacity === INDIVIDUAL && !spaces.some((s) => s.capacity === INDIVIDUAL)) {
-    return "No hay espacios individuales publicados. Probá con 2 o más personas.";
+    return "No hay espacios individuales disponibles. Podés buscar espacios para 2 o más personas.";
   }
   if (f.capacity && f.capacity > INDIVIDUAL) {
     const biggest = Math.max(...spaces.map((s) => s.capacity));
     if (biggest < f.capacity)
-      return `Ningún espacio tiene lugar para ${f.capacity} personas; el más grande es para ${biggest}.`;
+      return `No hay espacios con capacidad para ${f.capacity} personas. La capacidad máxima disponible es de ${biggest} personas.`;
   }
   if (f.maxPrice) {
     const cheapest = Math.min(...spaces.map((s) => s.hourlyPrice));
-    if (cheapest > f.maxPrice) return "Ningún espacio entra en ese precio. Probá subiendo el tope.";
+    if (cheapest > f.maxPrice) return "No hay espacios dentro de ese precio. Podés ampliar el precio máximo.";
   }
-  return "Ningún espacio cumple todos los filtros a la vez. Probá sacando alguno.";
+  return "No hay espacios que cumplan con todos los filtros seleccionados. Podés quitar alguno para ver más resultados.";
 }

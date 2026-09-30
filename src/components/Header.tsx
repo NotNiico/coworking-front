@@ -5,7 +5,7 @@ import Wordmark from "./Wordmark";
 
 const NAV = [
   { label: "Explorar", to: "/", section: false },
-  { label: "Como funciona", to: "/#como-funciona", section: true },
+  { label: "Cómo funciona", to: "/#como-funciona", section: true },
 ];
 
 export default function Header() {

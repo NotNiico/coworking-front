@@ -5,15 +5,15 @@ import SectionTitle from "./SectionTitle";
 const STEPS = [
   {
     title: "Elegí el espacio",
-    text: "Filtrá por tipo y capacidad, y mirá fotos y precios sin crear una cuenta.",
+    text: "Filtrá por tipo y capacidad, y consultá fotos y precios sin necesidad de crear una cuenta.",
   },
   {
     title: "Elegí día y horario",
-    text: "Ves qué horarios están libres y cuánto sale antes de reservar.",
+    text: "Consultá la disponibilidad y el precio final antes de reservar.",
   },
   {
     title: "Reservá y pagá",
-    text: "Creás tu cuenta en el momento y pagás. Si la empresa tiene que aprobar la reserva y no la aprueba, te devolvemos el total.",
+    text: "Creá tu cuenta al momento de reservar y completá el pago. Si el espacio requiere aprobación y la empresa la rechaza, te devolvemos el importe total.",
   },
 ];
 

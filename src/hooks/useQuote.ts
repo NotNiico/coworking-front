@@ -29,7 +29,7 @@ export function useQuote(spaceId: number, selection: BookingSelection | null) {
       } catch (e) {
         if (ignore) return;
         const message = isAxiosError(e) ? (e.response?.data as { message?: string } | undefined)?.message : undefined;
-        setResult({ key, quote: null, error: message ?? "No pudimos calcular el precio. Probá de nuevo." });
+        setResult({ key, quote: null, error: message ?? "No se pudo calcular el precio. Intentá nuevamente." });
       }
     };
 

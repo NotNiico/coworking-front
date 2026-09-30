@@ -37,9 +37,9 @@ export default function ResetPassword() {
   if (!token || linkDead) {
     return (
       <Message
-        title="Este link ya no sirve"
-        text="Puede haber vencido (dura 1 hora) o ya haberse usado. Pedí uno nuevo y usalo apenas llegue."
-        action={{ label: "Pedir un link nuevo", to: "/olvide-mi-contrasena" }}
+        title="El enlace no es válido"
+        text="Es posible que haya vencido (tiene una validez de 1 hora) o que ya se haya utilizado. Solicitá un nuevo enlace para continuar."
+        action={{ label: "Solicitar un nuevo enlace", to: "/olvide-mi-contrasena" }}
       />
     );
   }
@@ -47,15 +47,15 @@ export default function ResetPassword() {
   if (done) {
     return (
       <Message
-        title="Listo, tu contraseña cambió"
-        text="Ya podés iniciar sesión con la contraseña nueva."
+        title="Contraseña actualizada"
+        text="Ya podés iniciar sesión con tu nueva contraseña."
         action={{ label: "Iniciar sesión", to: "/login" }}
       />
     );
   }
 
   const passwordError = submitted && password.length < MIN_PASSWORD
-    ? `Tiene que tener al menos ${MIN_PASSWORD} caracteres.`
+    ? `Debe tener al menos ${MIN_PASSWORD} caracteres.`
     : undefined;
   const confirmError = submitted && confirm !== password ? "Las contraseñas no coinciden." : undefined;
 
@@ -71,7 +71,7 @@ export default function ResetPassword() {
       setDone(true);
     } catch (err) {
       if (apiErrorStatus(err) === 400) setLinkDead(true);
-      else setError("No pudimos cambiar la contraseña. Probá de nuevo en un momento.");
+      else setError("No se pudo cambiar la contraseña. Intentá nuevamente en unos minutos.");
     } finally {
       setSubmitting(false);
     }

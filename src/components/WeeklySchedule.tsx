@@ -20,7 +20,7 @@ export default function WeeklySchedule({ space }: { space: Space }) {
       <Typography variant="body2" color="text.secondary">
         {sameLimits
           ? `Se reserva por ${formatDuration(space.minDurationMinutes)}.`
-          : `Podes reservar desde ${formatDuration(space.minDurationMinutes)} hasta ${formatDuration(space.maxDurationMinutes)}, en bloques de ${formatDuration(space.minDurationMinutes)}, dentro del horario disponible.`}
+          : `Podés reservar desde ${formatDuration(space.minDurationMinutes)} hasta ${formatDuration(space.maxDurationMinutes)}, en bloques de ${formatDuration(space.minDurationMinutes)}, dentro del horario disponible.`}
       </Typography>
 
       <List disablePadding sx={{ maxWidth: 420 }}>

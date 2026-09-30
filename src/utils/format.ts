@@ -65,6 +65,6 @@ export const BOOKING_MODE = {
   },
   approval: {
     label: "Requiere aprobación",
-    help: "Pagás ahora y la empresa aprueba tu solicitud. Si no la aprueba, te devolvemos el total.",
+    help: "El pago se realiza al reservar y la empresa debe aprobar la solicitud. Si la rechaza, te devolvemos el importe total.",
   },
 } as const;

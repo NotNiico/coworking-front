@@ -57,8 +57,8 @@ export default function BookingForm({
     <Stack spacing={3}>
       {booking.failed && (
         <Typography variant="body2" color="error">
-          No pudimos cargar la disponibilidad. Recargá la página para intentar
-          de nuevo.
+          No se pudo cargar la disponibilidad. Recargá la página para intentar
+          nuevamente.
         </Typography>
       )}
 
@@ -103,7 +103,7 @@ export default function BookingForm({
       <Step label="Duración">
         {booking.durations.length === 0 ? (
           <Typography variant="body2" color="text.secondary">
-            Este día no alcanza para la reserva mínima.
+            El horario de este día no permite la duración mínima de reserva.
           </Typography>
         ) : (
           <Select<number | "">
@@ -135,8 +135,8 @@ export default function BookingForm({
             <Skeleton variant="rounded" height={84} />
           ) : booking.slots.length === 0 ? (
             <Typography variant="body2" color="text.secondary">
-              No quedan horarios libres de {formatDuration(booking.duration)}{" "}
-              este día. Probá con otro día o con menos tiempo.
+              No hay horarios disponibles de {formatDuration(booking.duration)}{" "}
+              para este día. Podés elegir otro día o una duración menor.
             </Typography>
           ) : (
             <ToggleButtonGroup
@@ -208,8 +208,8 @@ export default function BookingForm({
               </Stack>
               {q.dailyCapApplied && (
                 <Typography variant="metaText">
-                  A {formatPesos(q.hourlyPrice)} / hora serían{" "}
-                  {formatPesos(q.hourlySubtotal)}; se aplica el precio por día.
+                  A {formatPesos(q.hourlyPrice)} / hora el total sería{" "}
+                  {formatPesos(q.hourlySubtotal)}. Se aplica el precio por día.
                 </Typography>
               )}
               {fullDayAvailable && q.fullDayMinutes !== null && (
@@ -223,7 +223,7 @@ export default function BookingForm({
                     color: "secondary.main",
                   }}
                 >
-                  Por el mismo precio, llevate el día completo (
+                  Por el mismo precio, podés reservar el día completo (
                   {formatDuration(q.fullDayMinutes)})
                 </Button>
               )}
