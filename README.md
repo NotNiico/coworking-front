@@ -15,9 +15,10 @@ SPA construida con **React 19 + TypeScript + Vite** que consume la [API de Optim
 |---------|------|---------|
 | Explorar | `/` | Catálogo de espacios publicados por todas las organizaciones, con foto, precio "desde" y filtros. Sin cuenta. |
 | Ficha | `/spaces/:id` | Galería, descripción, horario semanal, selector de día → duración → horario, cotización en vivo. Sin cuenta hasta reservar. |
-| Registro / Login | `/register`, `/login` | Auto-registro de usuarios externos (sin organización) |
-| Esperando pago | `/reservations/:id/payment` | La reserva nace en `PendingPayment`; acá se confirma (en desarrollo, con un botón de simulación; en producción, MercadoPago) |
-| Mis reservas | `/reservations` | Estados, pago, cancelación |
+| Registro / Login | `/registro`, `/login` | Auto-registro de usuarios externos (sin organización). Vuelven a la ficha con la selección hecha (`?volver=`) |
+| Recuperar contraseña | `/olvide-mi-contrasena`, `/reset-password` | Pedido del enlace y contraseña nueva. `/reset-password` es la ruta a la que apunta el email del backend |
+| Reserva | `/reservas/:id` | La reserva nace en `PendingPayment` con 15 minutos para pagar; la página consulta el estado cada 5 s y muestra el resultado. En desarrollo, un botón simula el pago; en producción, MercadoPago (Fase 3) |
+| Mis reservas | `/mis-reservas` | Próximas y anteriores, estado, total, cancelación |
 
 **Lo que esta web no hace:** administración. Precios, horarios y aprobaciones se gestionan en
 el panel admin. Los empleados internos reservan desde la app mobile.
@@ -38,8 +39,9 @@ src/
 │   ├── api.ts          # Instancia axios + interceptores (JWT y refresh automático)
 │   └── *Endpoints.ts   # Funciones por dominio
 ├── utils/
-│   └── schedule.ts     # Grilla de horarios, copiada de la mobile (TS puro)
-└── theme/              # Tema MUI copiado del admin; diverge solo en la capa semántica
+│   ├── schedule.ts     # Grilla de horarios, copiada de la mobile (TS puro)
+│   └── reservations.ts # Reglas de estado: próxima, esperando pago, etiqueta
+└── theme/              # Tema MUI con paleta propia (sand/ink/clay), solo modo claro
 ```
 
 **Convenciones:** archivos en inglés, servicios con sufijo `Endpoints`, sin hex fuera de
@@ -57,7 +59,7 @@ src/
 | **React Router DOM 7** | Enrutamiento |
 | **Material UI 9** (`@mui/material`, `@mui/icons-material`) + **Emotion** | Componentes y estilos |
 | **Axios** | HTTP con interceptores |
-| **@fontsource/manrope** | Tipografía |
+| **@fontsource/manrope** + **@fontsource/instrument-serif** | Tipografía (texto y titulares) |
 | **ESLint** + **typescript-eslint** | Linting |
 
 ---
