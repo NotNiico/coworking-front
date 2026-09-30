@@ -149,6 +149,26 @@ export function buildTheme() {
           sizeLarge: { padding: "15px 28px", fontSize: 16, lineHeight: "20px" },
           sizeSmall: { padding: "7px 14px", fontSize: 13, lineHeight: "18px" },
         },
+        variants: [
+          {
+            props: { variant: "inline" },
+            style: {
+              width: "fit-content",
+              marginLeft: -20,
+              color: ink[900],
+              "&:hover": { backgroundColor: alpha(ink[900], 0.05) },
+            },
+          },
+          { props: { variant: "inline", size: "small" }, style: { marginLeft: -14 } },
+          { props: { variant: "inline", size: "large" }, style: { marginLeft: -28 } },
+          {
+            props: { variant: "inline", color: "secondary" },
+            style: {
+              color: clay[500],
+              "&:hover": { backgroundColor: alpha(clay[500], 0.08) },
+            },
+          },
+        ],
       },
 
       MuiChip: {
