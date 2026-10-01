@@ -19,6 +19,7 @@ SPA construida con **React 19 + TypeScript + Vite** que consume la [API de Optim
 | Recuperar contraseña | `/olvide-mi-contrasena`, `/reset-password` | Pedido del enlace y contraseña nueva. `/reset-password` es la ruta a la que apunta el email del backend |
 | Reserva | `/reservas/:id` | La reserva nace en `PendingPayment` con 15 minutos para pagar; la página consulta el estado cada 5 s y muestra el resultado. En desarrollo, un botón simula el pago; en producción, MercadoPago (Fase 3) |
 | Mis reservas | `/mis-reservas` | Próximas y anteriores, estado, total, cancelación |
+| Mi perfil | `/perfil` | Nombre, email y cambio de contraseña |
 
 **Lo que esta web no hace:** administración. Precios, horarios y aprobaciones se gestionan en
 el panel admin. Los empleados internos reservan desde la app mobile.
