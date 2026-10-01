@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Stack } from "@mui/material";
+import { useAuth } from "../context/auth";
 import { changePassword } from "../services/userEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { MIN_PASSWORD } from "../utils/validation";
@@ -7,6 +8,7 @@ import PasswordField from "./PasswordField";
 import ProfileSection from "./ProfileSection";
 
 export default function PasswordForm() {
+  const { signIn } = useAuth();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -39,7 +41,8 @@ export default function PasswordForm() {
 
     setSaving(true);
     try {
-      await changePassword(current, next);
+      const session = await changePassword(current, next);
+      await signIn(session.token, session.refreshToken);
       setCurrent("");
       setNext("");
       setConfirm("");
@@ -56,7 +59,12 @@ export default function PasswordForm() {
   return (
     <ProfileSection title="Contraseña" description={`Usá al menos ${MIN_PASSWORD} caracteres.`}>
       <Stack component="form" onSubmit={submit} spacing={2.5} noValidate>
-        {saved && <Alert severity="success">Tu contraseña se actualizó.</Alert>}
+        {saved && (
+          <Alert severity="success">
+            Tu contraseña se actualizó. Por seguridad, se va a cerrar la sesión en tus otros
+            dispositivos.
+          </Alert>
+        )}
         {error && <Alert severity="error">{error}</Alert>}
         <PasswordField
           label="Contraseña actual"
