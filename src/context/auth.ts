@@ -7,6 +7,7 @@ export interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   signIn: (token: string, refreshToken: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);

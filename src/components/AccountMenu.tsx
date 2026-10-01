@@ -49,6 +49,9 @@ export default function AccountMenu() {
         <MenuItem component={RouterLink} to="/mis-reservas" onClick={() => setAnchor(null)}>
           Mis reservas
         </MenuItem>
+        <MenuItem component={RouterLink} to="/perfil" onClick={() => setAnchor(null)}>
+          Mi perfil
+        </MenuItem>
         <MenuItem
           onClick={async () => {
             setAnchor(null);

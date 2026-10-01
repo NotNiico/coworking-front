@@ -54,13 +54,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("auth:logout", clear);
   }, [clear]);
 
-  const signIn = useCallback(async (token: string, refreshToken: string) => {
-    localStorage.setItem(TOKEN, token);
-    localStorage.setItem(REFRESH, refreshToken);
+  const refreshUser = useCallback(async () => {
     const me = await getMe();
     localStorage.setItem(USER, JSON.stringify(me));
     setUser(me);
   }, []);
+
+  const signIn = useCallback(
+    async (token: string, refreshToken: string) => {
+      localStorage.setItem(TOKEN, token);
+      localStorage.setItem(REFRESH, refreshToken);
+      await refreshUser();
+    },
+    [refreshUser],
+  );
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -77,8 +84,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, signIn, logout }),
-    [user, isLoading, login, signIn, logout],
+    () => ({ user, isLoading, login, signIn, logout, refreshUser }),
+    [user, isLoading, login, signIn, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
