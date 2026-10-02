@@ -4,7 +4,7 @@ import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import PasswordField from "../components/PasswordField";
 import { resetPassword } from "../services/authEndpoints";
 import { apiErrorStatus } from "../utils/apiError";
-import { MIN_PASSWORD } from "../utils/validation";
+import { MAX_PASSWORD, MIN_PASSWORD, passwordLengthError } from "../utils/validation";
 
 function Message({ title, text, action }: { title: string; text: string; action: { label: string; to: string } }) {
   return (
@@ -54,16 +54,14 @@ export default function ResetPassword() {
     );
   }
 
-  const passwordError = submitted && password.length < MIN_PASSWORD
-    ? `Debe tener al menos ${MIN_PASSWORD} caracteres.`
-    : undefined;
+  const passwordError = submitted ? passwordLengthError(password) ?? undefined : undefined;
   const confirmError = submitted && confirm !== password ? "Las contraseñas no coinciden." : undefined;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
     setError(null);
-    if (password.length < MIN_PASSWORD || confirm !== password) return;
+    if (passwordLengthError(password) || confirm !== password) return;
 
     setSubmitting(true);
     try {
@@ -82,7 +80,7 @@ export default function ResetPassword() {
       <Stack spacing={1.5} sx={{ mb: 5 }}>
         <Typography variant="pageTitle">Contraseña nueva</Typography>
         <Typography variant="body1" color="text.secondary">
-          Elegí una contraseña de al menos {MIN_PASSWORD} caracteres.
+          Elegí una contraseña de entre {MIN_PASSWORD} y {MAX_PASSWORD} caracteres.
         </Typography>
       </Stack>
 

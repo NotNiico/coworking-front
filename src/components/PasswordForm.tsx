@@ -3,7 +3,7 @@ import { Alert, Button, Stack } from "@mui/material";
 import { useAuth } from "../context/auth";
 import { changePassword } from "../services/userEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
-import { MIN_PASSWORD } from "../utils/validation";
+import { MAX_PASSWORD, MIN_PASSWORD, passwordLengthError } from "../utils/validation";
 import PasswordField from "./PasswordField";
 import ProfileSection from "./ProfileSection";
 
@@ -19,12 +19,7 @@ export default function PasswordForm() {
   const [error, setError] = useState<string | null>(null);
 
   const currentError = !current ? "Ingresá tu contraseña actual." : wrongCurrent ? "La contraseña actual es incorrecta." : null;
-  const nextError =
-    next.length < MIN_PASSWORD
-      ? `Debe tener al menos ${MIN_PASSWORD} caracteres.`
-      : next === current
-        ? "Debe ser distinta de la actual."
-        : null;
+  const nextError = passwordLengthError(next) ?? (next === current ? "Debe ser distinta de la actual." : null);
   const confirmError = confirm !== next ? "Las contraseñas no coinciden." : null;
 
   const edit = (setter: (value: string) => void) => (e: { target: { value: string } }) => {
@@ -57,7 +52,7 @@ export default function PasswordForm() {
   };
 
   return (
-    <ProfileSection title="Contraseña" description={`Usá al menos ${MIN_PASSWORD} caracteres.`}>
+    <ProfileSection title="Contraseña" description={`Usá entre ${MIN_PASSWORD} y ${MAX_PASSWORD} caracteres.`}>
       <Stack component="form" onSubmit={submit} spacing={2.5} noValidate>
         {saved && (
           <Alert severity="success">

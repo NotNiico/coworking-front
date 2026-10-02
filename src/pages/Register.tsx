@@ -21,7 +21,7 @@ import { useAuth } from "../context/auth";
 import { registerExternal } from "../services/authEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { safeReturnTo, withReturnTo } from "../utils/returnTo";
-import { isEmail, MIN_PASSWORD } from "../utils/validation";
+import { isEmail, MAX_PASSWORD, MIN_PASSWORD, passwordLengthError } from "../utils/validation";
 
 const MAX_NAME = 100;
 
@@ -41,8 +41,8 @@ function validate(f: Fields): FieldErrors {
     errors.fullName = `Máximo ${MAX_NAME} caracteres.`;
   if (!isEmail(f.email))
     errors.email = "Ingresá un email válido.";
-  if (f.password.length < MIN_PASSWORD)
-    errors.password = `Debe tener al menos ${MIN_PASSWORD} caracteres.`;
+  const passwordError = passwordLengthError(f.password);
+  if (passwordError) errors.password = passwordError;
   if (f.confirm !== f.password)
     errors.confirm = "Las contraseñas no coinciden.";
   return errors;
@@ -167,7 +167,7 @@ export default function Register() {
           value={fields.password}
           onChange={set("password")}
           error={Boolean(errors.password)}
-          helperText={errors.password ?? `Al menos ${MIN_PASSWORD} caracteres.`}
+          helperText={errors.password ?? `Entre ${MIN_PASSWORD} y ${MAX_PASSWORD} caracteres.`}
           required
           fullWidth
         />
