@@ -12,6 +12,7 @@ import {
 import {
   Navigate,
   Link as RouterLink,
+  useLocation,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
@@ -24,6 +25,7 @@ import { safeReturnTo, withReturnTo } from "../utils/returnTo";
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get("volver"));
 
@@ -32,7 +34,7 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (user && !submitting) return <Navigate to={returnTo} replace />;
+  if (user && !submitting) return <Navigate to={returnTo} replace state={state} />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -40,7 +42,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      navigate(returnTo, { replace: true });
+      navigate(returnTo, { replace: true, state });
     } catch (err) {
       setError(
         apiErrorMessage(err, "No se pudo iniciar sesión. Intentá nuevamente en unos minutos."),
@@ -115,6 +117,7 @@ export default function Login() {
           <Link
             component={RouterLink}
             to={withReturnTo("/registro", returnTo)}
+            state={state}
             underline="hover"
           >
             Crear cuenta

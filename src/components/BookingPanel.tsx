@@ -23,7 +23,7 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
   const ready = booking.selection !== null && quote.quote !== null;
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname, search, state } = useLocation();
 
   const [reserving, setReserving] = useState(false);
   const [failure, setFailure] = useState<{ search: string; message: string } | null>(null);
@@ -57,7 +57,7 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
     }
   };
 
-  const reserve = needsSignIn ? () => navigate(withReturnTo("/login", pathname + search)) : createAndOpen;
+  const reserve = needsSignIn ? () => navigate(withReturnTo("/login", pathname + search), { state }) : createAndOpen;
 
   const priceHeader = (
     <Stack spacing={0.5}>

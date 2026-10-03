@@ -12,6 +12,7 @@ import {
 import {
   Navigate,
   Link as RouterLink,
+  useLocation,
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
@@ -51,6 +52,7 @@ function validate(f: Fields): FieldErrors {
 export default function Register() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [params] = useSearchParams();
   const returnTo = safeReturnTo(params.get("volver"));
 
@@ -65,7 +67,7 @@ export default function Register() {
   const [error, setError] = useState<string | null>(null);
   const [emailTaken, setEmailTaken] = useState(false);
 
-  if (user && !submitting) return <Navigate to={returnTo} replace />;
+  if (user && !submitting) return <Navigate to={returnTo} replace state={state} />;
 
   const errors = submitted ? validate(fields) : {};
 
@@ -89,7 +91,7 @@ export default function Register() {
         fields.password,
       );
       await signIn(auth.token, auth.refreshToken);
-      navigate(returnTo, { replace: true });
+      navigate(returnTo, { replace: true, state });
     } catch (err) {
       if (apiErrorStatus(err) === 409) setEmailTaken(true);
       else
@@ -127,6 +129,7 @@ export default function Register() {
                 to={withReturnTo("/login", returnTo, {
                   email: fields.email.trim(),
                 })}
+                state={state}
                 size="small"
                 variant="text"
               >
@@ -201,6 +204,7 @@ export default function Register() {
           <Link
             component={RouterLink}
             to={withReturnTo("/login", returnTo)}
+            state={state}
             underline="hover"
           >
             Iniciar sesión
