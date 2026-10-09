@@ -48,9 +48,16 @@ const TONE_ICON: Record<Tone, ReactNode> = {
   ended: <EventBusyRounded sx={{ fontSize: 40, color: "text.secondary" }} />,
 };
 
+const UNANSWERED: StatusCopy = {
+  tone: "ended",
+  title: "Solicitud sin respuesta",
+  text: "La empresa no respondió la solicitud antes del horario de la reserva.",
+};
+
 function statusCopy(
   reservation: CoworkingReservationDto,
   awaiting: boolean,
+  approvalLapsed: boolean,
 ): StatusCopy {
   switch (reservation.status) {
     case "PendingPayment":
@@ -66,6 +73,7 @@ function statusCopy(
             text: "La reserva no se completó y el horario volvió a estar disponible. Podés elegir un nuevo horario para reservar.",
           };
     case "Pending":
+      if (approvalLapsed) return UNANSWERED;
       return {
         tone: "waiting",
         title: "Pago recibido",
@@ -90,6 +98,7 @@ function statusCopy(
         text: "Esta reserva fue cancelada y el horario volvió a estar disponible.",
       };
     case "Expired":
+      if (reservation.payment?.status === "Approved") return UNANSWERED;
       return {
         tone: "ended",
         title: "Reserva vencida",
@@ -272,8 +281,13 @@ function ReservationView({
   onCancelled: () => void;
 }) {
   const [cancelOpen, setCancelOpen] = useState(false);
-  const copy = statusCopy(reservation, awaiting);
-  const holdLapsed = reservation.status === "PendingPayment" && !awaiting;
+  const approvalLapsed =
+    reservation.status === "Pending" && new Date(reservation.startTime).getTime() <= now;
+  const copy = statusCopy(reservation, awaiting, approvalLapsed);
+  const lapsed =
+    (reservation.status === "PendingPayment" && !awaiting) ||
+    approvalLapsed ||
+    reservation.status === "Expired";
   const cancellable = isUpcoming(reservation, now);
 
   return (
@@ -301,7 +315,7 @@ function ReservationView({
         <PaymentAction reservation={reservation} onConfirmed={onChange} />
       )}
 
-      {(holdLapsed || reservation.status === "Expired") && (
+      {lapsed && (
         <Button
           component={RouterLink}
           to={`/spaces/${reservation.targetId}`}
@@ -313,7 +327,7 @@ function ReservationView({
         </Button>
       )}
 
-      {!awaiting && !holdLapsed && reservation.status !== "Expired" && (
+      {!awaiting && !lapsed && (
         <Button
           component={RouterLink}
           to="/mis-reservas"

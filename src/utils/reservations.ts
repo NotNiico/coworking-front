@@ -13,7 +13,8 @@ export function isAwaitingPayment(reservation: CoworkingReservationDto, now: num
 export function isUpcoming(reservation: CoworkingReservationDto, now: number): boolean {
   if (new Date(reservation.endTime).getTime() <= now) return false;
   if (reservation.status === "PendingPayment") return isAwaitingPayment(reservation, now);
-  return reservation.status === "Pending" || reservation.status === "Confirmed";
+  if (reservation.status === "Pending") return new Date(reservation.startTime).getTime() > now;
+  return reservation.status === "Confirmed";
 }
 
 export function statusLabel(reservation: CoworkingReservationDto, now: number): { label: string; color: StatusColor } {
@@ -23,7 +24,9 @@ export function statusLabel(reservation: CoworkingReservationDto, now: number): 
         ? { label: "Esperando pago", color: "warning" }
         : { label: "Vencida", color: "default" };
     case "Pending":
-      return { label: "Esperando aprobación", color: "warning" };
+      return new Date(reservation.startTime).getTime() <= now
+        ? { label: "Vencida", color: "default" }
+        : { label: "Esperando aprobación", color: "warning" };
     case "Confirmed":
       return new Date(reservation.endTime).getTime() <= now
         ? { label: "Terminada", color: "default" }
