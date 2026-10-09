@@ -3,7 +3,7 @@ import { Alert, Button, Container, Stack, Typography } from "@mui/material";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import PasswordField from "../components/PasswordField";
 import { resetPassword } from "../services/authEndpoints";
-import { apiErrorStatus } from "../utils/apiError";
+import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { MAX_PASSWORD, MIN_PASSWORD, passwordLengthError } from "../utils/validation";
 
 function Message({ title, text, action }: { title: string; text: string; action: { label: string; to: string } }) {
@@ -69,7 +69,7 @@ export default function ResetPassword() {
       setDone(true);
     } catch (err) {
       if (apiErrorStatus(err) === 400) setLinkDead(true);
-      else setError("No se pudo cambiar la contraseña. Intentá nuevamente en unos minutos.");
+      else setError(apiErrorMessage(err, "No se pudo cambiar la contraseña. Intentá nuevamente en unos minutos."));
     } finally {
       setSubmitting(false);
     }
