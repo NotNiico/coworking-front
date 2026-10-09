@@ -1,5 +1,4 @@
 import { Avatar, Box, CardMedia, Container, Grid, List, ListItem, Stack, Typography } from "@mui/material";
-import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import SectionTitle from "./SectionTitle";
 
 const STEPS = [
@@ -17,12 +16,8 @@ const STEPS = [
   },
 ];
 
-function photos(spaces: CoworkingSpaceDto[]): string[] {
-  return spaces.flatMap((s) => (s.images[0] ? [s.images[0].url] : [])).slice(0, 2);
-}
-
-export default function HowItWorks({ spaces }: { spaces: CoworkingSpaceDto[] }) {
-  const [back, front] = photos(spaces);
+export default function HowItWorks({ images }: { images: string[] }) {
+  const [back, front] = images;
 
   return (
     <Box component="section" aria-labelledby="como-funciona-titulo" sx={{ mt: { xs: 10, md: 14 } }}>

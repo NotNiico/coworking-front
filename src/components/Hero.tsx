@@ -1,19 +1,9 @@
 import { ArrowRightAlt } from "@mui/icons-material";
 import { Box, ButtonBase, CardMedia, Container, Grid, Link, Stack, Typography } from "@mui/material";
-import type { CoworkingSpaceDto, SpaceType } from "../services/coworkingEndpoints";
-import { useSpaceFilters } from "../hooks/useSpaceFilters";
-import { TYPE_PLURAL } from "../utils/format";
-
-function scrollToSpaces() {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById("espacios")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-}
-
-interface HeroPick {
-  type: SpaceType;
-  image: string;
-  label: string;
-}
+import { Link as RouterLink, useNavigate } from "react-router-dom";
+import type { SpaceType } from "../services/coworkingEndpoints";
+import type { HeroPick } from "../utils/homeImages";
+import { parseFilters, writeFilters } from "../utils/filters";
 
 type ThumbLayout = "label-start" | "label-below" | "label-end" | "stacked";
 
@@ -24,17 +14,6 @@ const SLOTS: { position: Record<string, number>; width: number; layout: ThumbLay
   { position: { top: LINE + 8, left: 0 }, width: 150, layout: "label-below" },
   { position: { top: LINE * 2 + 12, left: 620 }, width: 180, layout: "label-end" },
 ];
-
-function heroPicks(spaces: CoworkingSpaceDto[]): HeroPick[] {
-  const picks: HeroPick[] = [];
-  for (const space of spaces) {
-    const image = space.images[0];
-    if (!image || picks.some((p) => p.type === space.type)) continue;
-    picks.push({ type: space.type, image: image.url, label: `Ver ${TYPE_PLURAL[space.type]}` });
-    if (picks.length === SLOTS.length) break;
-  }
-  return picks;
-}
 
 const DIRECTION: Record<ThumbLayout, "row" | "row-reverse" | "column"> = {
   "label-start": "row-reverse",
@@ -72,13 +51,12 @@ function Thumb({ pick, layout, width, onPick }: {
   );
 }
 
-export default function Hero({ spaces }: { spaces: CoworkingSpaceDto[] }) {
-  const { update } = useSpaceFilters();
-  const picks = heroPicks(spaces);
+export default function Hero({ picks }: { picks: HeroPick[] }) {
+  const navigate = useNavigate();
 
   const onPick = (type: SpaceType) => {
-    update({ type });
-    scrollToSpaces();
+    const search = writeFilters({ ...parseFilters(new URLSearchParams()), type }).toString();
+    navigate({ pathname: "/espacios", search });
   };
 
   return (
@@ -110,7 +88,8 @@ export default function Hero({ spaces }: { spaces: CoworkingSpaceDto[] }) {
 
         <Stack direction="row" sx={{ mt: { xs: 5, lg: 6 } }}>
           <Link
-            href="#espacios"
+            component={RouterLink}
+            to="/espacios"
             underline="hover"
             sx={{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 16, lineHeight: "25px" }}
           >

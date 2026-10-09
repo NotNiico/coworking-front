@@ -16,7 +16,7 @@ function BackToSpaces() {
   return (
     <Link
       component={RouterLink}
-      to={`/${from}#espacios`}
+      to={`/espacios${from}`}
       underline="hover"
       color="text.secondary"
       sx={{ display: "inline-flex", alignItems: "center", gap: 1, fontSize: 14, lineHeight: "20px", fontWeight: 500 }}
@@ -50,7 +50,7 @@ export default function SpaceDetail() {
             <Typography variant="body1" color="text.secondary">
               Es posible que la empresa lo haya retirado o que el enlace sea incorrecto.
             </Typography>
-            <Button component={RouterLink} to="/#espacios" variant="contained">
+            <Button component={RouterLink} to="/espacios" variant="contained">
               Ver todos los espacios
             </Button>
           </Stack>

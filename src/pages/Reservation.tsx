@@ -200,7 +200,7 @@ function Message({ title, text }: { title: string; text: string }) {
       </Typography>
       <Button
         component={RouterLink}
-        to="/#espacios"
+        to="/espacios"
         variant="contained"
         size="large"
       >

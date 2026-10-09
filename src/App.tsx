@@ -10,6 +10,7 @@ import Profile from "./pages/Profile";
 import Register from "./pages/Register";
 import Reservation from "./pages/Reservation";
 import ResetPassword from "./pages/ResetPassword";
+import SpaceCatalog from "./pages/SpaceCatalog";
 import SpaceDetail from "./pages/SpaceDetail";
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Explore />} />
+            <Route path="/espacios" element={<SpaceCatalog />} />
             <Route path="/spaces/:id" element={<SpaceDetail />} />
             <Route path="/mis-reservas" element={<MyReservations />} />
             <Route path="/perfil" element={<Profile />} />

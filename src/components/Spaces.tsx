@@ -32,6 +32,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
       <SectionTitle
         id="espacios"
         titleId="espacios-titulo"
+        component="h1"
         aside={
           count && (
             <Typography variant="metaText" sx={{ color: "text.primary", fontWeight: 500 }} aria-live="polite">

@@ -19,6 +19,7 @@ const typography: TypographyVariantsOptions = {
   body1: { fontSize: 16, lineHeight: "25px" },
   body2: { fontSize: 14, lineHeight: "21px" },
   caption: { fontSize: 13, lineHeight: "18px" },
+  overline: { fontSize: 12, lineHeight: "16px", fontWeight: 600, letterSpacing: "1.6px", textTransform: "uppercase" },
   button: { fontSize: 14, lineHeight: "17px", fontWeight: 600, textTransform: "none", letterSpacing: 0 },
 
   display: {

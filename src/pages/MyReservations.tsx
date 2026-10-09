@@ -75,7 +75,7 @@ export default function MyReservations() {
             {view === "proximas" ? "No tenés reservas próximas." : "Todavía no tenés reservas anteriores."}
           </Typography>
           {view === "proximas" && (
-            <Button component={RouterLink} to="/#espacios" variant="contained">
+            <Button component={RouterLink} to="/espacios" variant="contained">
               Ver espacios
             </Button>
           )}
