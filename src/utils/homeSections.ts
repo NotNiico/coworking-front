@@ -1,4 +1,4 @@
-import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
+import type { CoworkingSpaceDto, SpaceType } from "../services/coworkingEndpoints";
 
 export interface PricingExample {
   space: CoworkingSpaceDto;
@@ -30,4 +30,26 @@ export function pickPricingExample(spaces: CoworkingSpaceDto[]): PricingExample 
     if (!best || capHours / hours < best.capHours / best.dayHours) best = example;
   }
   return best;
+}
+
+export interface TypeSummary {
+  type: SpaceType;
+  count: number;
+  maxCapacity: number;
+  minHourlyPrice: number;
+}
+
+const TYPE_ORDER: SpaceType[] = ["Escritorio", "Sala", "Auditorio"];
+
+export function summarizeTypes(spaces: CoworkingSpaceDto[]): TypeSummary[] {
+  return TYPE_ORDER.flatMap((type) => {
+    const ofType = spaces.filter((s) => s.type === type);
+    if (ofType.length === 0) return [];
+    return [{
+      type,
+      count: ofType.length,
+      maxCapacity: Math.max(...ofType.map((s) => s.capacity)),
+      minHourlyPrice: Math.min(...ofType.map((s) => s.hourlyPrice)),
+    }];
+  });
 }

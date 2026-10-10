@@ -10,6 +10,7 @@ export interface HeroPick {
 export interface HomeImages {
   hero: HeroPick[];
   steps: string[];
+  types: Partial<Record<SpaceType, string>>;
   gallery: string[];
 }
 
@@ -45,7 +46,14 @@ export function pickHomeImages(spaces: CoworkingSpaceDto[]): HomeImages {
   }
 
   const steps = takeUnused(spaces, used, STEPS_COUNT);
+
+  const types: Partial<Record<SpaceType, string>> = {};
+  for (const type of new Set(spaces.map((s) => s.type))) {
+    const ofType = spaces.filter((s) => s.type === type);
+    types[type] = takeUnused(ofType, used, 1)[0] ?? ofType.find((s) => s.images[0])?.images[0].url;
+  }
+
   const gallery = takeUnused(spaces, used, GALLERY_COUNT);
 
-  return { hero, steps, gallery };
+  return { hero, steps, types, gallery };
 }
