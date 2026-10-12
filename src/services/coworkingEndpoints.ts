@@ -16,6 +16,14 @@ export interface SpaceImageDto {
   sortOrder: number;
 }
 
+export interface LocationDto {
+  address: string | null;
+  neighborhood: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 export interface CoworkingSpaceDto {
   id: number;
   organizationId: number;
@@ -32,6 +40,7 @@ export interface CoworkingSpaceDto {
   hourlyPrice: number;
   dailyPrice: number | null;
   currency: string;
+  location: LocationDto | null;
   businessHours: BusinessHoursDto[];
   images: SpaceImageDto[];
 }
