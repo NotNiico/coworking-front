@@ -47,7 +47,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
       <Container maxWidth="lg" sx={{ pt: { xs: 3, md: 4 } }}>
         {ready && (
           <Stack sx={{ mb: 5 }}>
-            <SpaceFilterBar spaces={spaces} filters={filters} onChange={update} onClear={clear} isFiltered={isFiltered} />
+            <SpaceFilterBar spaces={spaces} filters={filters} onChange={update} />
           </Stack>
         )}
 
