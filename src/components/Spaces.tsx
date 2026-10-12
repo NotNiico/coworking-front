@@ -1,5 +1,5 @@
-import { lazy, Suspense, useMemo } from "react";
-import { Box, Button, Container, Grid, Skeleton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { lazy, Suspense, useMemo, useState } from "react";
+import { Box, Button, Container, Dialog, Grid, Skeleton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import MapOutlined from "@mui/icons-material/MapOutlined";
 import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import { useMapPreference } from "../hooks/useMapPreference";
@@ -34,6 +34,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
   const map = useMapPreference(allPins.length > 1);
   const canShowMap = ready && desktop && allPins.length > 0;
   const showMap = canShowMap && map.open;
+  const [expanded, setExpanded] = useState(false);
 
   const count = !ready
     ? null
@@ -108,7 +109,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
             <Grid size={{ md: 5 }}>
               <Box sx={{ position: "sticky", top: 88 }}>
                 <Suspense fallback={<Skeleton variant="rectangular" sx={{ height: MAP_HEIGHT }} />}>
-                  <SpacesMap pins={pins} height={MAP_HEIGHT} />
+                  <SpacesMap pins={pins} height={MAP_HEIGHT} expanded={false} onToggleExpanded={() => setExpanded(true)} />
                 </Suspense>
               </Box>
             </Grid>
@@ -117,6 +118,18 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
           grid
         )}
       </Container>
+
+      <Dialog
+        fullScreen
+        open={showMap && expanded}
+        onClose={() => setExpanded(false)}
+        aria-label="Mapa de espacios"
+        slotProps={{ paper: { sx: { display: "flex", flexDirection: "column" } } }}
+      >
+        <Suspense fallback={null}>
+          <SpacesMap pins={pins} expanded onToggleExpanded={() => setExpanded(false)} />
+        </Suspense>
+      </Dialog>
     </Box>
   );
 }
