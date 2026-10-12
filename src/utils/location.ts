@@ -16,3 +16,17 @@ export function matchesQuery(space: CoworkingSpaceDto, query: string): boolean {
   return [space.name, space.organizationName, location?.address, location?.neighborhood, location?.city]
     .some((field) => field && normalize(field).includes(needle));
 }
+
+export function fullAddress(location: LocationDto | null): string {
+  if (!location) return "";
+  return [location.address, location.neighborhood, location.city].filter(Boolean).join(", ");
+}
+
+export function coordinatesOf(location: LocationDto | null): [number, number] | null {
+  if (location?.latitude == null || location.longitude == null) return null;
+  return [location.latitude, location.longitude];
+}
+
+export function directionsUrl([latitude, longitude]: [number, number]): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
+}
