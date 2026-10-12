@@ -25,6 +25,7 @@ import {
   type SpaceFilters,
 } from "../utils/filters";
 import { formatPesos } from "../utils/format";
+import LocationSearch from "./LocationSearch";
 
 interface SpaceFilterBarProps {
   spaces: CoworkingSpaceDto[];
@@ -85,6 +86,7 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
   const extra = moreFiltersCount(filters);
 
   const active: { key: string; label: string; clear: Partial<SpaceFilters> }[] = [];
+  if (filters.query) active.push({ key: "buscar", label: `«${filters.query}»`, clear: { query: "" } });
   if (filters.type) active.push({ key: "tipo", label: filters.type, clear: { type: null } });
   if (filters.capacity)
     active.push({ key: "capacidad", label: capacityLabel(filters.capacity), clear: { capacity: null } });
@@ -102,6 +104,7 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
         sx={{ alignItems: { md: "center" }, justifyContent: "space-between" }}
       >
         <Stack direction="row" spacing={1.5} useFlexGap role="group" aria-label="Filtros" sx={{ flexWrap: "wrap" }}>
+          <LocationSearch value={filters.query} onChange={(query) => onChange({ query })} />
           {types.length > 1 && (
             <PillSelect
               label="Tipo de espacio"
