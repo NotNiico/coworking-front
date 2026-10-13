@@ -46,7 +46,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
     document.getElementById("espacios")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   };
 
-  const mapProps = { pins, selected, onSelect: setSelected, onShowSpaces: showSpacesOf };
+  const mapProps = { pins, spaces: visible, selected, onSelect: setSelected, onShowSpaces: showSpacesOf };
 
   const count = !ready
     ? null

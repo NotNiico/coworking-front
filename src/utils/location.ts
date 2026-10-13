@@ -1,4 +1,5 @@
 import type { CoworkingSpaceDto, LocationDto, SpaceType } from "../services/coworkingEndpoints";
+import { formatPesos } from "./format";
 
 const PIN_THUMBNAILS = 3;
 
@@ -70,4 +71,9 @@ export function groupByOrganization(spaces: CoworkingSpaceDto[]): OrganizationPi
     }
   }
   return [...pins.values()];
+}
+
+export function pinSummary(pin: OrganizationPin): string {
+  const price = formatPesos(pin.minHourlyPrice);
+  return pin.spaceCount === 1 ? `1 espacio · ${price} la hora` : `${pin.spaceCount} espacios · desde ${price} la hora`;
 }

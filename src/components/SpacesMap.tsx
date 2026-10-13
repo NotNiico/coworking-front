@@ -8,7 +8,9 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { formatPesos } from "../utils/format";
 import type { OrganizationPin } from "../utils/location";
 import MapStyles from "./MapStyles";
+import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import OrganizationCard from "./OrganizationCard";
+import OrganizationPanel from "./OrganizationPanel";
 import MapTiles from "./MapTiles";
 
 const SINGLE_ZOOM = 15;
@@ -67,6 +69,7 @@ function ResizeWithContainer() {
 
 interface SpacesMapProps {
   pins: OrganizationPin[];
+  spaces: CoworkingSpaceDto[];
   height?: Record<string, number>;
   expanded: boolean;
   onToggleExpanded: () => void;
@@ -75,7 +78,7 @@ interface SpacesMapProps {
   onShowSpaces: (organizationId: number) => void;
 }
 
-export default function SpacesMap({ pins, height, expanded, onToggleExpanded, selected, onSelect, onShowSpaces }: SpacesMapProps) {
+export default function SpacesMap({ pins, spaces, height, expanded, onToggleExpanded, selected, onSelect, onShowSpaces }: SpacesMapProps) {
   const icons = useMemo(
     () => new Map(pins.map((pin) => [pin.organizationId, pinIcon(pin, pin.organizationId === selected)])),
     [pins, selected],
@@ -125,7 +128,14 @@ export default function SpacesMap({ pins, height, expanded, onToggleExpanded, se
         <DeselectOnMapClick onDeselect={() => onSelect(null)} />
         <FitToPins points={pins.map((p) => p.coordinates.join(",")).join(";")} />
       </MapContainer>
-      {selectedPin && (
+      {selectedPin && expanded && (
+        <OrganizationPanel
+          pin={selectedPin}
+          spaces={spaces.filter((space) => space.organizationId === selectedPin.organizationId)}
+          onClose={() => onSelect(null)}
+        />
+      )}
+      {selectedPin && !expanded && (
         <OrganizationCard
           pin={selectedPin}
           onClose={() => onSelect(null)}
