@@ -3,6 +3,7 @@ import { Box, Button, Container, Dialog, Grid, Skeleton, Stack, Typography, useM
 import MapOutlined from "@mui/icons-material/MapOutlined";
 import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import { useMapPreference } from "../hooks/useMapPreference";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useSpaceFilters } from "../hooks/useSpaceFilters";
 import { applyFilters, emptyHint } from "../utils/filters";
 import { groupByOrganization } from "../utils/location";
@@ -25,6 +26,7 @@ interface SpacesProps {
 export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps) {
   const { filters, update, clear, isFiltered } = useSpaceFilters();
   const desktop = useMediaQuery(useTheme().breakpoints.up("md"));
+  const reduced = useReducedMotion();
 
   const visible = useMemo(() => applyFilters(spaces, filters), [spaces, filters]);
   const allPins = useMemo(() => groupByOrganization(spaces), [spaces]);
@@ -35,6 +37,16 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
   const canShowMap = ready && desktop && allPins.length > 0;
   const showMap = canShowMap && map.open;
   const [expanded, setExpanded] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
+
+  const showSpacesOf = (organization: number) => {
+    update({ organization });
+    setSelected(null);
+    setExpanded(false);
+    document.getElementById("espacios")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  };
+
+  const mapProps = { pins, selected, onSelect: setSelected, onShowSpaces: showSpacesOf };
 
   const count = !ready
     ? null
@@ -109,7 +121,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
             <Grid size={{ md: 5 }}>
               <Box sx={{ position: "sticky", top: 88 }}>
                 <Suspense fallback={<Skeleton variant="rectangular" sx={{ height: MAP_HEIGHT }} />}>
-                  <SpacesMap pins={pins} height={MAP_HEIGHT} expanded={false} onToggleExpanded={() => setExpanded(true)} />
+                  <SpacesMap {...mapProps} height={MAP_HEIGHT} expanded={false} onToggleExpanded={() => setExpanded(true)} />
                 </Suspense>
               </Box>
             </Grid>
@@ -127,7 +139,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
         slotProps={{ paper: { sx: { display: "flex", flexDirection: "column" } } }}
       >
         <Suspense fallback={null}>
-          <SpacesMap pins={pins} expanded onToggleExpanded={() => setExpanded(false)} />
+          <SpacesMap {...mapProps} expanded onToggleExpanded={() => setExpanded(false)} />
         </Suspense>
       </Dialog>
     </Box>

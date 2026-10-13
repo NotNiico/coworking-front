@@ -84,6 +84,9 @@ export default function SpaceFilterBar({ spaces, filters, onChange }: SpaceFilte
   const extra = moreFiltersCount(filters);
 
   const active: { key: string; label: string; clear: Partial<SpaceFilters> }[] = [];
+  const organizationName = spaces.find((s) => s.organizationId === filters.organization)?.organizationName;
+  if (filters.organization && organizationName)
+    active.push({ key: "org", label: organizationName, clear: { organization: null } });
   if (filters.type) active.push({ key: "tipo", label: filters.type, clear: { type: null } });
   if (filters.capacity)
     active.push({ key: "capacidad", label: capacityLabel(filters.capacity), clear: { capacity: null } });

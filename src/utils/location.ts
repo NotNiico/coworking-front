@@ -1,4 +1,6 @@
-import type { CoworkingSpaceDto, LocationDto } from "../services/coworkingEndpoints";
+import type { CoworkingSpaceDto, LocationDto, SpaceType } from "../services/coworkingEndpoints";
+
+const PIN_THUMBNAILS = 3;
 
 export function locationLine(location: LocationDto | null): string {
   if (!location) return "";
@@ -35,8 +37,11 @@ export interface OrganizationPin {
   organizationId: number;
   organizationName: string;
   coordinates: [number, number];
+  location: LocationDto;
   spaceCount: number;
   minHourlyPrice: number;
+  types: SpaceType[];
+  thumbnails: string[];
 }
 
 export function groupByOrganization(spaces: CoworkingSpaceDto[]): OrganizationPin[] {
@@ -44,17 +49,23 @@ export function groupByOrganization(spaces: CoworkingSpaceDto[]): OrganizationPi
   for (const space of spaces) {
     const coordinates = coordinatesOf(space.location);
     if (!coordinates) continue;
+    const thumbnail = space.images[0]?.thumbnailUrl;
     const pin = pins.get(space.organizationId);
     if (pin) {
       pin.spaceCount += 1;
       pin.minHourlyPrice = Math.min(pin.minHourlyPrice, space.hourlyPrice);
+      if (!pin.types.includes(space.type)) pin.types.push(space.type);
+      if (thumbnail && pin.thumbnails.length < PIN_THUMBNAILS) pin.thumbnails.push(thumbnail);
     } else {
       pins.set(space.organizationId, {
         organizationId: space.organizationId,
         organizationName: space.organizationName,
         coordinates,
+        location: space.location!,
         spaceCount: 1,
         minHourlyPrice: space.hourlyPrice,
+        types: [space.type],
+        thumbnails: thumbnail ? [thumbnail] : [],
       });
     }
   }

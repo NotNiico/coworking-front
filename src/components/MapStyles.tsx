@@ -33,6 +33,11 @@ export default function MapStyles() {
           fontWeight: 700,
           whiteSpace: "nowrap",
           boxShadow: "0 1px 4px rgba(0, 0, 0, 0.3)",
+          cursor: "pointer",
+          transition: "background-color 150ms ease",
+        },
+        ".org-pin.org-pin-selected": {
+          background: theme.palette.secondary.main,
         },
         ".leaflet-bar.leaflet-control-zoom": {
           border: `1px solid ${theme.palette.divider}`,

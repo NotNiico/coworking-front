@@ -12,6 +12,7 @@ export type SortKey =
 
 export interface SpaceFilters {
   query: string;
+  organization: number | null;
   type: SpaceType | null;
   capacity: number | null;
   maxPrice: number | null;
@@ -42,6 +43,7 @@ export function parseFilters(params: URLSearchParams): SpaceFilters {
   const sort = params.get("orden") as SortKey | null;
   return {
     query: (params.get("buscar") ?? "").trim(),
+    organization: positiveInt(params.get("org")),
     type: type && SPACE_TYPES.includes(type) ? type : null,
     capacity: positiveInt(params.get("capacidad")),
     maxPrice: positiveInt(params.get("precio")),
@@ -58,6 +60,7 @@ export function parseFilters(params: URLSearchParams): SpaceFilters {
 export function writeFilters(f: SpaceFilters): URLSearchParams {
   const p = new URLSearchParams();
   if (f.query) p.set("buscar", f.query);
+  if (f.organization) p.set("org", String(f.organization));
   if (f.type) p.set("tipo", f.type);
   if (f.capacity) p.set("capacidad", String(f.capacity));
   if (f.maxPrice) p.set("precio", String(f.maxPrice));
@@ -90,6 +93,7 @@ export function moreFiltersCount(f: SpaceFilters): number {
 export function isFiltering(f: SpaceFilters): boolean {
   return (
     f.query !== "" ||
+    f.organization !== null ||
     f.type !== null ||
     f.capacity !== null ||
     moreFiltersCount(f) > 0
@@ -103,6 +107,7 @@ export function applyFilters(
   const out = spaces.filter(
     (s) =>
       matchesQuery(s, f.query) &&
+      (!f.organization || s.organizationId === f.organization) &&
       (!f.type || s.type === f.type) &&
       matchesCapacity(s, f.capacity) &&
       (!f.maxPrice || s.hourlyPrice <= f.maxPrice) &&

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { divIcon, latLngBounds } from "leaflet";
-import { MapContainer, Marker, ZoomControl, useMap } from "react-leaflet";
+import { MapContainer, Marker, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import { Box, IconButton } from "@mui/material";
 import CloseFullscreenRounded from "@mui/icons-material/CloseFullscreenRounded";
 import OpenInFullRounded from "@mui/icons-material/OpenInFullRounded";
@@ -8,6 +8,7 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { formatPesos } from "../utils/format";
 import type { OrganizationPin } from "../utils/location";
 import MapStyles from "./MapStyles";
+import OrganizationCard from "./OrganizationCard";
 import MapTiles from "./MapTiles";
 
 const SINGLE_ZOOM = 15;
@@ -18,9 +19,9 @@ function pinLabel(pin: OrganizationPin): string {
   return pin.spaceCount === 1 ? `${price} / hora` : `${pin.spaceCount} · desde ${price}`;
 }
 
-function pinIcon(pin: OrganizationPin) {
+function pinIcon(pin: OrganizationPin, selected: boolean) {
   const label = document.createElement("span");
-  label.className = "org-pin";
+  label.className = selected ? "org-pin org-pin-selected" : "org-pin";
   label.textContent = pinLabel(pin);
   return divIcon({
     className: "org-pin-anchor",
@@ -47,6 +48,11 @@ function FitToPins({ points }: { points: string }) {
   return null;
 }
 
+function DeselectOnMapClick({ onDeselect }: { onDeselect: () => void }) {
+  useMapEvents({ click: onDeselect });
+  return null;
+}
+
 function ResizeWithContainer() {
   const map = useMap();
 
@@ -64,10 +70,17 @@ interface SpacesMapProps {
   height?: Record<string, number>;
   expanded: boolean;
   onToggleExpanded: () => void;
+  selected: number | null;
+  onSelect: (organizationId: number | null) => void;
+  onShowSpaces: (organizationId: number) => void;
 }
 
-export default function SpacesMap({ pins, height, expanded, onToggleExpanded }: SpacesMapProps) {
-  const icons = useMemo(() => new Map(pins.map((pin) => [pin.organizationId, pinIcon(pin)])), [pins]);
+export default function SpacesMap({ pins, height, expanded, onToggleExpanded, selected, onSelect, onShowSpaces }: SpacesMapProps) {
+  const icons = useMemo(
+    () => new Map(pins.map((pin) => [pin.organizationId, pinIcon(pin, pin.organizationId === selected)])),
+    [pins, selected],
+  );
+  const selectedPin = pins.find((pin) => pin.organizationId === selected);
   const start = pins[0]?.coordinates ?? [-34.6037, -58.3816];
 
   return (
@@ -103,12 +116,22 @@ export default function SpacesMap({ pins, height, expanded, onToggleExpanded }: 
             icon={icons.get(pin.organizationId)!}
             title={pin.organizationName}
             keyboard={false}
+            zIndexOffset={pin.organizationId === selected ? 1000 : 0}
+            eventHandlers={{ click: () => onSelect(pin.organizationId) }}
           />
         ))}
         <ZoomControl position="bottomright" />
         <ResizeWithContainer />
+        <DeselectOnMapClick onDeselect={() => onSelect(null)} />
         <FitToPins points={pins.map((p) => p.coordinates.join(",")).join(";")} />
       </MapContainer>
+      {selectedPin && (
+        <OrganizationCard
+          pin={selectedPin}
+          onClose={() => onSelect(null)}
+          onShowSpaces={() => onShowSpaces(selectedPin.organizationId)}
+        />
+      )}
     </Box>
   );
 }
