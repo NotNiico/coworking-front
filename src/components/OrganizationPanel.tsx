@@ -67,7 +67,7 @@ export default function OrganizationPanel({ pin, spaces, onClose }: Organization
       aria-label={`Espacios de ${pin.organizationName}`}
       sx={{
         position: "absolute",
-        top: 16,
+        top: 80,
         left: 16,
         bottom: 16,
         zIndex: 1000,

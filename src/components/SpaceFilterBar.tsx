@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Badge,
+  Box,
   Button,
   Checkbox,
   Chip,
@@ -98,13 +99,18 @@ export default function SpaceFilterBar({ spaces, filters, onChange }: SpaceFilte
 
   return (
     <Stack spacing={2}>
+      <Stack sx={{ alignItems: { xs: "stretch", sm: "center" }, pb: 1 }}>
+        <Box sx={{ width: { sm: 560 } }}>
+          <LocationSearch value={filters.query} onChange={(query) => onChange({ query })} />
+        </Box>
+      </Stack>
+
       <Stack
         direction={{ xs: "column", md: "row" }}
         spacing={{ xs: 2, md: 4 }}
         sx={{ alignItems: { md: "center" }, justifyContent: "space-between" }}
       >
         <Stack direction="row" spacing={1.5} useFlexGap role="group" aria-label="Filtros" sx={{ flexWrap: "wrap" }}>
-          <LocationSearch value={filters.query} onChange={(query) => onChange({ query })} />
           {types.length > 1 && (
             <PillSelect
               label="Tipo de espacio"

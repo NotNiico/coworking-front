@@ -6,7 +6,13 @@ import { useDebouncedValue } from "../hooks/useDebouncedValue";
 
 const SEARCH_DELAY_MS = 300;
 
-export default function LocationSearch({ value, onChange }: { value: string; onChange: (query: string) => void }) {
+interface LocationSearchProps {
+  value: string;
+  onChange: (query: string) => void;
+  floating?: boolean;
+}
+
+export default function LocationSearch({ value, onChange, floating = false }: LocationSearchProps) {
   const [text, setText] = useState(value);
   const [synced, setSynced] = useState(value);
   const settled = useDebouncedValue(text, SEARCH_DELAY_MS);
@@ -27,17 +33,17 @@ export default function LocationSearch({ value, onChange }: { value: string; onC
 
   return (
     <TextField
-      size="small"
-      placeholder="Barrio, ciudad o dirección"
+      fullWidth
+      placeholder="Buscá por barrio, ciudad o dirección"
       value={text}
       onChange={(e) => setText(e.target.value)}
-      sx={{ width: { xs: "100%", sm: 280 } }}
+      sx={floating ? { "& .MuiOutlinedInput-root": { boxShadow: "0 4px 16px rgba(36, 34, 31, 0.16)" } } : undefined}
       slotProps={{
         htmlInput: { "aria-label": "Buscar por ubicación", maxLength: 100 },
         input: {
           startAdornment: (
             <InputAdornment position="start">
-              <SearchRounded sx={{ fontSize: 20, color: "text.secondary" }} />
+              <SearchRounded sx={{ fontSize: 22, color: "text.secondary" }} />
             </InputAdornment>
           ),
           endAdornment: text !== "" && (

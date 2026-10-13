@@ -7,6 +7,7 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { useSpaceFilters } from "../hooks/useSpaceFilters";
 import { applyFilters, emptyHint } from "../utils/filters";
 import { groupByOrganization } from "../utils/location";
+import LocationSearch from "./LocationSearch";
 import SectionTitle from "./SectionTitle";
 import SpaceFilterBar from "./SpaceFilterBar";
 import SpaceGrid from "./SpaceGrid";
@@ -49,6 +50,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
     document.getElementById("espacios")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   };
 
+  const mapSearch = <LocationSearch floating value={filters.query} onChange={(query) => update({ query })} />;
   const mapProps = { pins, spaces: visible, selected, onSelect: setSelected, onShowSpaces: showSpacesOf };
 
   const count = !ready
@@ -142,7 +144,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
         slotProps={{ paper: { sx: { display: "flex", flexDirection: "column" } } }}
       >
         <Suspense fallback={null}>
-          <SpacesMap {...mapProps} expanded onToggleExpanded={() => setExpanded(false)} />
+          <SpacesMap {...mapProps} search={mapSearch} expanded onToggleExpanded={() => setExpanded(false)} />
         </Suspense>
       </Dialog>
 
@@ -165,7 +167,7 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
             slotProps={{ paper: { sx: { display: "flex", flexDirection: "column" } } }}
           >
             <Suspense fallback={null}>
-              <SpacesMap {...mapProps} expanded onToggleExpanded={() => setMobileMapOpen(false)} />
+              <SpacesMap {...mapProps} search={mapSearch} expanded onToggleExpanded={() => setMobileMapOpen(false)} />
             </Suspense>
           </Dialog>
         </>

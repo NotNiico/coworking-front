@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { divIcon, latLngBounds } from "leaflet";
 import { MapContainer, Marker, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import { Box, IconButton } from "@mui/material";
@@ -76,9 +76,10 @@ interface SpacesMapProps {
   selected: number | null;
   onSelect: (organizationId: number | null) => void;
   onShowSpaces: (organizationId: number) => void;
+  search?: ReactNode;
 }
 
-export default function SpacesMap({ pins, spaces, height, expanded, onToggleExpanded, selected, onSelect, onShowSpaces }: SpacesMapProps) {
+export default function SpacesMap({ pins, spaces, height, expanded, onToggleExpanded, selected, onSelect, onShowSpaces, search }: SpacesMapProps) {
   const icons = useMemo(
     () => new Map(pins.map((pin) => [pin.organizationId, pinIcon(pin, pin.organizationId === selected)])),
     [pins, selected],
@@ -110,6 +111,22 @@ export default function SpacesMap({ pins, spaces, height, expanded, onToggleExpa
       >
         {expanded ? <CloseFullscreenRounded /> : <OpenInFullRounded />}
       </IconButton>
+      {expanded && search && (
+        <Box
+          sx={{
+            position: "absolute",
+            top: 12,
+            left: { xs: 16, sm: 72 },
+            right: 72,
+            zIndex: 1000,
+            display: "flex",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <Box sx={{ flex: "0 1 520px", pointerEvents: "auto" }}>{search}</Box>
+        </Box>
+      )}
       <MapContainer center={start} zoom={SINGLE_ZOOM} zoomControl={false}>
         <MapTiles />
         {pins.map((pin) => (
