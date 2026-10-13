@@ -5,9 +5,11 @@ import BookingPanel from "../components/BookingPanel";
 import SpaceDescription from "../components/SpaceDescription";
 import SpaceGallery from "../components/SpaceGallery";
 import SpaceHeader from "../components/SpaceHeader";
+import SpaceLocation from "../components/SpaceLocation";
 import SpaceRules from "../components/SpaceRules";
 import WeeklySchedule from "../components/WeeklySchedule";
 import { useSpace } from "../hooks/useSpace";
+import { fullAddress } from "../utils/location";
 
 function BackToSpaces() {
   const location = useLocation();
@@ -76,6 +78,7 @@ export default function SpaceDetail() {
                 <Stack spacing={5} divider={<Divider flexItem />}>
                   {space.description && <SpaceDescription description={space.description} />}
                   <WeeklySchedule space={space} />
+                  {space.location && fullAddress(space.location) && <SpaceLocation location={space.location} />}
                   <SpaceRules requiresApproval={space.requiresApproval} />
                 </Stack>
               </Grid>

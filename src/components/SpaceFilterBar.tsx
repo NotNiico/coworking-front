@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Badge,
+  Box,
   Button,
   Checkbox,
   Chip,
@@ -25,13 +26,12 @@ import {
   type SpaceFilters,
 } from "../utils/filters";
 import { formatPesos } from "../utils/format";
+import LocationSearch from "./LocationSearch";
 
 interface SpaceFilterBarProps {
   spaces: CoworkingSpaceDto[];
   filters: SpaceFilters;
   onChange: (patch: Partial<SpaceFilters>) => void;
-  onClear: () => void;
-  isFiltered: boolean;
 }
 
 const GROUP_SIZES = [2, 4, 6, 8, 10, 15, 20, 30, 50, 100];
@@ -66,7 +66,7 @@ function PillSelect<T extends string | number>({ label, value, options, onChange
   );
 }
 
-export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isFiltered }: SpaceFilterBarProps) {
+export default function SpaceFilterBar({ spaces, filters, onChange }: SpaceFilterBarProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
   const types = [...new Set(spaces.map((s) => s.type))] as SpaceType[];
@@ -85,6 +85,9 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
   const extra = moreFiltersCount(filters);
 
   const active: { key: string; label: string; clear: Partial<SpaceFilters> }[] = [];
+  const organizationName = spaces.find((s) => s.organizationId === filters.organization)?.organizationName;
+  if (filters.organization && organizationName)
+    active.push({ key: "org", label: organizationName, clear: { organization: null } });
   if (filters.type) active.push({ key: "tipo", label: filters.type, clear: { type: null } });
   if (filters.capacity)
     active.push({ key: "capacidad", label: capacityLabel(filters.capacity), clear: { capacity: null } });
@@ -96,6 +99,12 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
 
   return (
     <Stack spacing={2}>
+      <Stack sx={{ alignItems: { xs: "stretch", sm: "center" }, pb: 1 }}>
+        <Box sx={{ width: { sm: 560 } }}>
+          <LocationSearch value={filters.query} onChange={(query) => onChange({ query })} />
+        </Box>
+      </Stack>
+
       <Stack
         direction={{ xs: "column", md: "row" }}
         spacing={{ xs: 2, md: 4 }}
@@ -145,12 +154,12 @@ export default function SpaceFilterBar({ spaces, filters, onChange, onClear, isF
         </Stack>
       </Stack>
 
-      {isFiltered && (
+      {active.length > 0 && (
         <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
           {active.map((f) => (
             <Chip key={f.key} label={f.label} onDelete={() => onChange(f.clear)} />
           ))}
-          <Button variant="text" size="small" onClick={onClear}>
+          <Button variant="text" size="small" onClick={() => onChange(Object.assign({}, ...active.map((f) => f.clear)))}>
             Quitar todo
           </Button>
         </Stack>

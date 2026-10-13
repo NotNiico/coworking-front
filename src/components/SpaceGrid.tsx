@@ -10,11 +10,12 @@ interface SpaceGridProps {
   error: boolean;
   onRetry: () => void;
   emptyState?: ReactNode;
+  columns?: Record<string, number>;
 }
 
 const COLUMNS = { xs: 12, sm: 6, md: 4 };
 
-export default function SpaceGrid({ spaces, loading, error, onRetry, emptyState }: SpaceGridProps) {
+export default function SpaceGrid({ spaces, loading, error, onRetry, emptyState, columns = COLUMNS }: SpaceGridProps) {
   if (error) {
     return (
       <Stack spacing={2} sx={{ alignItems: "flex-start", py: 6 }}>
@@ -32,7 +33,7 @@ export default function SpaceGrid({ spaces, loading, error, onRetry, emptyState 
     return (
       <Grid container columnSpacing={3} rowSpacing={6}>
         {Array.from({ length: 6 }, (_, i) => (
-          <Grid key={i} size={COLUMNS}>
+          <Grid key={i} size={columns}>
             <SpaceCardSkeleton />
           </Grid>
         ))}
@@ -52,7 +53,7 @@ export default function SpaceGrid({ spaces, loading, error, onRetry, emptyState 
   return (
     <Grid container columnSpacing={3} rowSpacing={6}>
       {spaces.map((space) => (
-        <Grid key={space.id} size={COLUMNS}>
+        <Grid key={space.id} size={columns}>
           <SpaceCard space={space} />
         </Grid>
       ))}
