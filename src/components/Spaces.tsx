@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from "react";
-import { Box, Button, Container, Dialog, Grid, Skeleton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Box, Button, Container, Dialog, Fab, Grid, Skeleton, Stack, Typography, useMediaQuery, useTheme } from "@mui/material";
 import MapOutlined from "@mui/icons-material/MapOutlined";
 import type { CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import { useMapPreference } from "../hooks/useMapPreference";
@@ -38,6 +38,9 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
   const showMap = canShowMap && map.open;
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
+
+  const mobile = useMediaQuery(useTheme().breakpoints.down("md"));
 
   const showSpacesOf = (organization: number) => {
     update({ organization });
@@ -142,6 +145,31 @@ export default function Spaces({ spaces, loading, error, onRetry }: SpacesProps)
           <SpacesMap {...mapProps} expanded onToggleExpanded={() => setExpanded(false)} />
         </Suspense>
       </Dialog>
+
+      {mobile && ready && allPins.length > 0 && (
+        <>
+          <Fab
+            color="primary"
+            aria-label="Ver mapa"
+            onClick={() => setMobileMapOpen(true)}
+            sx={{ position: "fixed", bottom: { xs: 20, sm: 28 }, right: { xs: 20, sm: 28 }, zIndex: 50 }}
+          >
+            <MapOutlined />
+          </Fab>
+
+          <Dialog
+            fullScreen
+            open={mobileMapOpen}
+            onClose={() => setMobileMapOpen(false)}
+            aria-label="Mapa de espacios"
+            slotProps={{ paper: { sx: { display: "flex", flexDirection: "column" } } }}
+          >
+            <Suspense fallback={null}>
+              <SpacesMap {...mapProps} expanded onToggleExpanded={() => setMobileMapOpen(false)} />
+            </Suspense>
+          </Dialog>
+        </>
+      )}
     </Box>
   );
 }
