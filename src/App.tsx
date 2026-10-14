@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import { AuthProvider } from "./context/AuthProvider";
+import ConfirmEmail from "./pages/ConfirmEmail";
 import Explore from "./pages/Explore";
 import ForgotPassword from "./pages/ForgotPassword";
 import Login from "./pages/Login";
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/registro" element={<Register />} />
             <Route path="/olvide-mi-contrasena" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/confirm-email" element={<ConfirmEmail />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

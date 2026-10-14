@@ -14,6 +14,7 @@ export interface UserDto {
   id: number;
   fullName: string;
   email: string;
+  pendingEmail: string | null;
   role: string;
   organizationId: number | null;
   organizationName: string | null;
@@ -35,6 +36,9 @@ export const forgotPassword = (email: string) => api.post("/auth/forgot-password
 export const resetPassword = (token: string, newPassword: string) =>
   api.post("/auth/reset-password", { token, newPassword });
 
-export const logout = (refreshToken: string) => api.post("/auth/logout", { refreshToken });
+export const confirmEmail = (token: string) =>
+  api.post<{ message: string; email: string }>("/auth/confirm-email", { token }).then((r) => r.data);
+
+export const logout =(refreshToken: string) => api.post("/auth/logout", { refreshToken });
 
 export const getMe = () => api.get<UserDto>("/auth/me").then((r) => r.data);
