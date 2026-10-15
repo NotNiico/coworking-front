@@ -242,8 +242,8 @@ export default function BookingForm({
         </Button>
         {needsSignIn && booking.selection && q && (
           <Typography variant="metaText" sx={{ textAlign: "center" }}>
-            Para completar la reserva, iniciá sesión o creá una cuenta. Tu
-            selección se guardará y podrás continuar desde donde la dejaste.
+            Para reservar, iniciá sesión o creá una cuenta sin salir de esta
+            página. Tu selección queda guardada.
           </Typography>
         )}
         {!needsSignIn && booking.selection && q && (
