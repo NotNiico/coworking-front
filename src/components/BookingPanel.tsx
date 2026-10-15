@@ -5,11 +5,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import { createReservation, type CoworkingSpaceDto } from "../services/coworkingEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
-import { withReturnTo } from "../utils/returnTo";
 import { useBookingSelection } from "../hooks/useBookingSelection";
 import { useQuote } from "../hooks/useQuote";
 import { formatDuration, formatPesos, priceLines } from "../utils/format";
-import { toServerTime } from "../utils/schedule";
+import { dayLabel, formatMinutes, toServerTime } from "../utils/schedule";
+import AuthDialog from "./AuthDialog";
 import BookingForm from "./BookingForm";
 
 const MOBILE_BAR = 80;
@@ -23,13 +23,25 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
   const ready = booking.selection !== null && quote.quote !== null;
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { pathname, search, state } = useLocation();
+  const { search } = useLocation();
 
   const [reserving, setReserving] = useState(false);
   const [failure, setFailure] = useState<{ search: string; message: string } | null>(null);
   const reserveError = failure && failure.search === search ? failure.message : null;
 
   const needsSignIn = !user;
+  const [authOpen, setAuthOpen] = useState(false);
+
+  const selectedDay = booking.selection ? booking.days.find((d) => d.iso === booking.selection!.date) : undefined;
+  const summary =
+    booking.selection && selectedDay && quote.quote
+      ? [
+          space.name,
+          dayLabel(selectedDay),
+          `${formatMinutes(booking.selection.start)} a ${formatMinutes(booking.selection.start + booking.selection.duration)}`,
+          formatPesos(quote.quote.total),
+        ].join(" · ")
+      : null;
 
   const createAndOpen = async () => {
     const selection = booking.selection;
@@ -57,7 +69,12 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
     }
   };
 
-  const reserve = needsSignIn ? () => navigate(withReturnTo("/login", pathname + search), { state }) : createAndOpen;
+  const reserve = needsSignIn ? () => setAuthOpen(true) : createAndOpen;
+
+  const continueAfterAuth = () => {
+    setAuthOpen(false);
+    createAndOpen();
+  };
 
   const priceHeader = (
     <Stack spacing={0.5}>
@@ -162,6 +179,13 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
           />
         </Stack>
       </Drawer>
+
+      <AuthDialog
+        open={authOpen}
+        summary={summary}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={continueAfterAuth}
+      />
     </>
   );
 }
