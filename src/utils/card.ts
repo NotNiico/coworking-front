@@ -103,12 +103,3 @@ export function cardPayload(fields: CardFields): CardPayload | null {
   if (!brand || digits.length < 4) return null;
   return { cardBrand: brand, cardLast4: digits.slice(-4) };
 }
-
-export const TEST_CARDS = [
-  { endsWith: "4242", result: "Aprobado" },
-  { endsWith: "0002", result: "Rechazado: tarjeta rechazada" },
-  { endsWith: "9995", result: "Rechazado: fondos insuficientes" },
-  { endsWith: "0069", result: "Rechazado: tarjeta vencida" },
-  { endsWith: "0127", result: "Rechazado: código de seguridad incorrecto" },
-  { endsWith: "0119", result: "Error del procesador" },
-] as const;
