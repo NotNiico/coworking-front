@@ -3,14 +3,12 @@ import {
   Alert,
   Button,
   Container,
-  Paper,
   Skeleton,
   Stack,
   Typography,
 } from "@mui/material";
 import CheckCircleRounded from "@mui/icons-material/CheckCircleRounded";
 import HourglassTopRounded from "@mui/icons-material/HourglassTopRounded";
-import ScheduleRounded from "@mui/icons-material/ScheduleRounded";
 import EventBusyRounded from "@mui/icons-material/EventBusyRounded";
 import {
   Navigate,
@@ -18,6 +16,7 @@ import {
   useLocation,
   useParams,
 } from "react-router-dom";
+import HoldCountdown from "../components/HoldCountdown";
 import ReservationSummary from "../components/ReservationSummary";
 import { useAuth } from "../context/auth";
 import { useNow } from "../hooks/useNow";
@@ -29,7 +28,7 @@ import {
   type CoworkingReservationDto,
 } from "../services/coworkingEndpoints";
 import { apiErrorMessage } from "../utils/apiError";
-import { formatClock, formatCountdown } from "../utils/format";
+import { formatClock } from "../utils/format";
 import { withReturnTo } from "../utils/returnTo";
 
 type Tone = "success" | "waiting" | "ended";
@@ -105,43 +104,6 @@ function statusCopy(
         text: "El pago no se completó dentro del plazo y el horario volvió a estar disponible.",
       };
   }
-}
-
-function Countdown({ holdUntil, now }: { holdUntil: string; now: number }) {
-  return (
-    <Paper
-      variant="outlined"
-      sx={{ borderRadius: 4, p: 2.5, bgcolor: "background.default" }}
-    >
-      <Stack
-        direction="row"
-        spacing={1.5}
-        sx={{ alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: "center", color: "text.secondary" }}
-        >
-          <ScheduleRounded sx={{ fontSize: 20 }} />
-          <Typography variant="body2" sx={{ color: "inherit" }}>
-            Tiempo restante para pagar
-          </Typography>
-        </Stack>
-        <Typography
-          aria-live="off"
-          sx={{
-            fontSize: 28,
-            lineHeight: "34px",
-            fontWeight: 700,
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          {formatCountdown(new Date(holdUntil).getTime() - now)}
-        </Typography>
-      </Stack>
-    </Paper>
-  );
 }
 
 function PaymentAction({
@@ -307,7 +269,7 @@ function ReservationView({
         )}
       </Stack>
 
-      {awaiting && <Countdown holdUntil={reservation.holdUntil!} now={now} />}
+      {awaiting && <HoldCountdown holdUntil={reservation.holdUntil!} now={now} />}
 
       <ReservationSummary reservation={reservation} />
 
