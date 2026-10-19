@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Grid, InputAdornment, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Button, Grid, InputAdornment, Stack, TextField } from "@mui/material";
 import type { CardPayload } from "../services/coworkingEndpoints";
+import CardBrandLogo from "./CardBrandLogo";
 import {
-  BRAND_LABEL,
   EMPTY_CARD,
   cardPayload,
   detectCard,
@@ -62,22 +62,7 @@ export default function CardForm({ amount, submitting, error, onSubmit }: CardFo
           input: {
             endAdornment: detected.brand && (
               <InputAdornment position="end">
-                <Typography
-                  component="span"
-                  sx={{
-                    fontSize: 12,
-                    lineHeight: "16px",
-                    fontWeight: 700,
-                    px: 1,
-                    py: 0.5,
-                    border: 1,
-                    borderColor: "divider",
-                    borderRadius: 1,
-                    color: "text.primary",
-                  }}
-                >
-                  {BRAND_LABEL[detected.brand]}
-                </Typography>
+                <CardBrandLogo brand={detected.brand} />
               </InputAdornment>
             ),
           },
