@@ -153,6 +153,3 @@ export const getReservation = (id: number) =>
 
 export const payReservation = (id: number, card: CardPayload) =>
   api.post<CoworkingReservationDto>(`/coworking/reservations/${id}/pay`, card).then((r) => r.data);
-
-export const devConfirmReservation = (id: number) =>
-  api.post<CoworkingReservationDto>(`/coworking/reservations/${id}/dev-confirm`).then((r) => r.data);

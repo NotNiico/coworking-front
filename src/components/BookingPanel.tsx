@@ -54,7 +54,7 @@ export default function BookingPanel({ space }: { space: CoworkingSpaceDto }) {
         toServerTime(selection.date, selection.start),
         toServerTime(selection.date, selection.start + selection.duration),
       );
-      navigate(`/reservas/${reservation.id}`);
+      navigate(`/reservas/${reservation.id}/pago`);
     } catch (err) {
       const conflict = apiErrorStatus(err) === 409;
       setFailure({

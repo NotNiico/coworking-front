@@ -24,7 +24,7 @@ export default function MyReservations() {
   const now = useNow(true);
   const { reservations, loading, error, reload } = useMyReservations(user !== null);
   const { spaces } = useSpaces();
-  const [cancelId, setCancelId] = useState<number | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<CoworkingReservationDto | null>(null);
 
   const spaceById = useMemo(() => new Map(spaces.map((s) => [s.id, s])), [spaces]);
 
@@ -90,13 +90,13 @@ export default function MyReservations() {
               reservation={r}
               space={spaceById.get(r.targetId)}
               now={now}
-              onCancel={setCancelId}
+              onCancel={setCancelTarget}
             />
           ))}
         </Stack>
       )}
 
-      <CancelReservationDialog reservationId={cancelId} onClose={() => setCancelId(null)} onCancelled={reload} />
+      <CancelReservationDialog reservation={cancelTarget} onClose={() => setCancelTarget(null)} onCancelled={reload} />
     </Container>
   );
 }

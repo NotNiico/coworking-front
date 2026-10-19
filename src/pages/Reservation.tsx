@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import {
-  Alert,
   Button,
   Container,
   Skeleton,
@@ -23,12 +22,9 @@ import { useNow } from "../hooks/useNow";
 import { useReservation } from "../hooks/useReservation";
 import CancelReservationDialog from "../components/CancelReservationDialog";
 import { isAwaitingPayment, isUpcoming } from "../utils/reservations";
-import {
-  devConfirmReservation,
-  type CoworkingReservationDto,
-} from "../services/coworkingEndpoints";
-import { apiErrorMessage } from "../utils/apiError";
-import { formatClock } from "../utils/format";
+import type { CoworkingReservationDto } from "../services/coworkingEndpoints";
+import { BRAND_LABEL } from "../utils/card";
+import { formatClock, formatShortDate } from "../utils/format";
 import { withReturnTo } from "../utils/returnTo";
 
 type Tone = "success" | "waiting" | "ended";
@@ -47,11 +43,18 @@ const TONE_ICON: Record<Tone, ReactNode> = {
   ended: <EventBusyRounded sx={{ fontSize: 40, color: "text.secondary" }} />,
 };
 
-const UNANSWERED: StatusCopy = {
-  tone: "ended",
-  title: "Solicitud sin respuesta",
-  text: "La empresa no respondió la solicitud antes del horario de la reserva.",
-};
+const REFUNDED_TEXT = "Te devolvimos el importe total.";
+
+const isRefunded = (reservation: CoworkingReservationDto) =>
+  reservation.payment?.status === "Refunded";
+
+function unanswered(reservation: CoworkingReservationDto): StatusCopy {
+  return {
+    tone: "ended",
+    title: "Solicitud sin respuesta",
+    text: `La empresa no respondió la solicitud antes del horario de la reserva.${isRefunded(reservation) ? ` ${REFUNDED_TEXT}` : ""}`,
+  };
+}
 
 function statusCopy(
   reservation: CoworkingReservationDto,
@@ -72,11 +75,11 @@ function statusCopy(
             text: "La reserva no se completó y el horario volvió a estar disponible. Podés elegir un nuevo horario para reservar.",
           };
     case "Pending":
-      if (approvalLapsed) return UNANSWERED;
+      if (approvalLapsed) return unanswered(reservation);
       return {
         tone: "waiting",
         title: "Pago recibido",
-        text: "Tu reserva está pendiente de aprobación por parte de la empresa. El resultado va a aparecer en esta página.",
+        text: "Tu reserva está pendiente de aprobación por parte de la empresa. Te avisamos por email cuando responda. Si no la aprueba, te devolvemos el importe total.",
       };
     case "Confirmed":
       return {
@@ -88,16 +91,22 @@ function statusCopy(
       return {
         tone: "ended",
         title: "Reserva rechazada",
-        text: "La empresa no aprobó esta reserva.",
+        text: `La empresa no aprobó esta reserva.${isRefunded(reservation) ? ` ${REFUNDED_TEXT}` : ""}`,
       };
     case "Cancelled":
       return {
         tone: "ended",
         title: "Reserva cancelada",
-        text: "Esta reserva fue cancelada y el horario volvió a estar disponible.",
+        text: `Esta reserva fue cancelada y el horario volvió a estar disponible.${
+          isRefunded(reservation)
+            ? ` ${REFUNDED_TEXT}`
+            : reservation.payment?.status === "Approved"
+              ? " Se canceló con menos de 24 horas de anticipación, por lo que el pago no se devuelve."
+              : ""
+        }`,
       };
     case "Expired":
-      if (reservation.payment?.status === "Approved") return UNANSWERED;
+      if (reservation.payment?.status === "Approved" || isRefunded(reservation)) return unanswered(reservation);
       return {
         tone: "ended",
         title: "Reserva vencida",
@@ -106,49 +115,26 @@ function statusCopy(
   }
 }
 
-function PaymentAction({
-  reservation,
-  onConfirmed,
-}: {
-  reservation: CoworkingReservationDto;
-  onConfirmed: (r: CoworkingReservationDto) => void;
-}) {
-  const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+function PaymentNote({ reservation }: { reservation: CoworkingReservationDto }) {
+  const payment = reservation.payment;
+  if (!payment || (payment.status !== "Approved" && payment.status !== "Refunded")) return null;
 
-  if (!import.meta.env.DEV) {
-    return (
-      <Alert severity="info">El pago online todavía no está disponible.</Alert>
-    );
-  }
-
-  const confirm = async () => {
-    setConfirming(true);
-    setError(null);
-    try {
-      onConfirmed(await devConfirmReservation(reservation.id));
-    } catch (err) {
-      setError(apiErrorMessage(err, "No se pudo simular el pago."));
-    } finally {
-      setConfirming(false);
-    }
-  };
+  const card =
+    payment.cardBrand && payment.cardLast4
+      ? `Pagado con ${BRAND_LABEL[payment.cardBrand]} terminada en ${payment.cardLast4}`
+      : "Pagado";
 
   return (
-    <Stack spacing={1}>
-      {error && <Alert severity="error">{error}</Alert>}
-      <Button
-        variant="contained"
-        size="large"
-        fullWidth
-        loading={confirming}
-        onClick={confirm}
-      >
-        Simular pago aprobado
-      </Button>
-      <Typography variant="metaText" sx={{ textAlign: "center" }}>
-        Solo en desarrollo. Acá va a ir el pago.
+    <Stack spacing={0.5}>
+      <Typography variant="body2">
+        {card}
+        {payment.providerPaymentId ? ` · Nº de operación ${payment.providerPaymentId}` : ""}
       </Typography>
+      {payment.status === "Refunded" && payment.refundedAt && (
+        <Typography variant="body2" color="text.secondary">
+          Reembolsado el {formatShortDate(payment.refundedAt)}
+        </Typography>
+      )}
     </Stack>
   );
 }
@@ -177,7 +163,7 @@ export default function Reservation() {
   const { pathname } = useLocation();
   const { user, isLoading } = useAuth();
   const now = useNow(true);
-  const { reservation, loading, error, retry, replace } = useReservation(
+  const { reservation, loading, error, retry } = useReservation(
     Number(id),
     user !== null,
     now,
@@ -221,7 +207,6 @@ export default function Reservation() {
           reservation={reservation}
           awaiting={awaiting}
           now={now}
-          onChange={replace}
           onCancelled={retry}
         />
       )}
@@ -233,13 +218,11 @@ function ReservationView({
   reservation,
   awaiting,
   now,
-  onChange,
   onCancelled,
 }: {
   reservation: CoworkingReservationDto;
   awaiting: boolean;
   now: number;
-  onChange: (r: CoworkingReservationDto) => void;
   onCancelled: () => void;
 }) {
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -273,8 +256,18 @@ function ReservationView({
 
       <ReservationSummary reservation={reservation} />
 
+      <PaymentNote reservation={reservation} />
+
       {awaiting && (
-        <PaymentAction reservation={reservation} onConfirmed={onChange} />
+        <Button
+          component={RouterLink}
+          to={`/reservas/${reservation.id}/pago`}
+          variant="contained"
+          size="large"
+          fullWidth
+        >
+          Pagar ahora
+        </Button>
       )}
 
       {lapsed && (
@@ -313,7 +306,7 @@ function ReservationView({
       )}
 
       <CancelReservationDialog
-        reservationId={cancelOpen ? reservation.id : null}
+        reservation={cancelOpen ? reservation : null}
         onClose={() => setCancelOpen(false)}
         onCancelled={onCancelled}
       />
