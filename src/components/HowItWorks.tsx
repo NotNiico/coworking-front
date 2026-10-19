@@ -12,7 +12,7 @@ const STEPS = [
   },
   {
     title: "Reservá y pagá",
-    text: "Creá tu cuenta al momento de reservar y completá el pago. Si el espacio requiere aprobación y la empresa la rechaza, te devolvemos el importe total.",
+    text: "Creá tu cuenta al momento de reservar y pagá con tarjeta. Te avisamos por email en cada paso y, si la empresa rechaza la solicitud, te devolvemos el importe total.",
   },
 ];
 

@@ -39,6 +39,10 @@ export function formatLongDate(iso: string): string {
   return new Date(iso).toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" });
 }
 
+export function formatShortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+}
+
 export function formatClock(iso: string): string {
   return new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
 }

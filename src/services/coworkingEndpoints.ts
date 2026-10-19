@@ -81,10 +81,18 @@ export type ReservationStatus =
 
 export type PaymentStatus = "Pending" | "Approved" | "Rejected" | "Refunded";
 
+export type CardBrand = "Visa" | "Mastercard" | "Amex";
+
 export interface PaymentSummaryDto {
   amount: number;
   currency: string;
   status: PaymentStatus;
+  cardBrand: CardBrand | null;
+  cardLast4: string | null;
+  providerPaymentId: string | null;
+  statusDetail: string | null;
+  paidAt: string | null;
+  refundedAt: string | null;
 }
 
 export interface CoworkingReservationDto {
@@ -99,6 +107,18 @@ export interface CoworkingReservationDto {
   approvalComments: string | null;
   holdUntil: string | null;
   payment: PaymentSummaryDto | null;
+  refundsIfCancelledNow: boolean;
+}
+
+export interface CardPayload {
+  cardBrand: CardBrand;
+  cardLast4: string;
+}
+
+export interface CancelReservationResult {
+  message: string;
+  refunded: boolean;
+  refundedAmount: number | null;
 }
 
 export const getSpaces = () =>
@@ -125,10 +145,11 @@ export const createReservation = (spaceId: number, startTime: string, endTime: s
 export const getMyReservations = () =>
   api.get<CoworkingReservationDto[]>("/coworking/reservations").then((r) => r.data);
 
-export const cancelReservation = (id: number) => api.delete(`/coworking/reservations/${id}`);
+export const cancelReservation = (id: number) =>
+  api.delete<CancelReservationResult>(`/coworking/reservations/${id}`).then((r) => r.data);
 
 export const getReservation = (id: number) =>
   api.get<CoworkingReservationDto>(`/coworking/reservations/${id}`).then((r) => r.data);
 
-export const devConfirmReservation = (id: number) =>
-  api.post<CoworkingReservationDto>(`/coworking/reservations/${id}/dev-confirm`).then((r) => r.data);
+export const payReservation = (id: number, card: CardPayload) =>
+  api.post<CoworkingReservationDto>(`/coworking/reservations/${id}/pay`, card).then((r) => r.data);

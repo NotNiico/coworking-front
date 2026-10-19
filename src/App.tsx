@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import { AuthProvider } from "./context/AuthProvider";
+import Checkout from "./pages/Checkout";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import Explore from "./pages/Explore";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/mis-reservas" element={<MyReservations />} />
             <Route path="/perfil" element={<Profile />} />
             <Route path="/reservas/:id" element={<Reservation />} />
+            <Route path="/reservas/:id/pago" element={<Checkout />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Register />} />
             <Route path="/olvide-mi-contrasena" element={<ForgotPassword />} />

@@ -10,7 +10,7 @@ interface ReservationCardProps {
   reservation: CoworkingReservationDto;
   space: CoworkingSpaceDto | undefined;
   now: number;
-  onCancel: (id: number) => void;
+  onCancel: (reservation: CoworkingReservationDto) => void;
 }
 
 export default function ReservationCard({ reservation, space, now, onCancel }: ReservationCardProps) {
@@ -33,7 +33,10 @@ export default function ReservationCard({ reservation, space, now, onCancel }: R
         </Avatar>
 
         <Stack spacing={0.75} sx={{ flex: 1, minWidth: 0 }}>
-          <StatusLabel label={status.label} color={status.color} />
+          <Stack direction="row" spacing={1.5}>
+            <StatusLabel label={status.label} color={status.color} />
+            {reservation.payment?.status === "Refunded" && <StatusLabel label="Reembolsado" color="default" />}
+          </Stack>
           {space ? (
             <Link
               component={RouterLink}
@@ -84,12 +87,12 @@ export default function ReservationCard({ reservation, space, now, onCancel }: R
         )}
         <Stack direction="row" spacing={1}>
           {cancellable && (
-            <Button variant="text" size="small" color="error" onClick={() => onCancel(reservation.id)}>
+            <Button variant="text" size="small" color="error" onClick={() => onCancel(reservation)}>
               Cancelar reserva
             </Button>
           )}
           {awaiting && (
-            <Button component={RouterLink} to={detail} variant="contained" size="small">
+            <Button component={RouterLink} to={`${detail}/pago`} variant="contained" size="small">
               Completar pago
             </Button>
           )}
