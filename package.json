@@ -17,11 +17,13 @@
     "@mui/icons-material": "^9.4.0",
     "@mui/material": "^9.4.0",
     "axios": "^1.20.0",
+    "card-validator": "^10.0.4",
     "leaflet": "^1.9.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.18.4"
+    "react-router-dom": "^7.18.4",
+    "react-svg-credit-card-payment-icons": "^6.0.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

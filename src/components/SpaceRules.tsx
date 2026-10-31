@@ -26,7 +26,7 @@ export default function SpaceRules({
       ? {
           Icon: ScheduleRounded,
           title: "La empresa debe aprobar la reserva",
-          text: "Te avisaremos cuando la empresa confirme o rechace tu solicitud. Si la rechaza, te devolvemos el importe total.",
+          text: "Te avisamos por email cuando la empresa confirme o rechace tu solicitud. Si la rechaza o no responde antes del horario de inicio, te devolvemos el importe total.",
         }
       : {
           Icon: CheckCircleOutlineRounded,
