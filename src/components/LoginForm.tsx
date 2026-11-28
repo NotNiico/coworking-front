@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Divider, Link, Stack, TextField } from "@mui/material";
+import { Alert, Button, Link, Stack, TextField } from "@mui/material";
 import { Link as RouterLink } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import { apiErrorMessage } from "../utils/apiError";
@@ -34,9 +34,7 @@ export default function LoginForm({ initialEmail = "", onSignedIn, footer }: Log
 
   return (
     <>
-      <SocialSignIn />
-
-      <Divider sx={{ my: 4, color: "text.secondary", fontSize: 14 }}>O</Divider>
+      <SocialSignIn onSignedIn={onSignedIn} />
 
       <Stack component="form" onSubmit={submit} spacing={2.5} noValidate>
         {error && <Alert severity="error">{error}</Alert>}

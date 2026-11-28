@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Stack } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import { useAuth } from "../context/auth";
 import { changePassword } from "../services/userEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
@@ -8,7 +9,7 @@ import PasswordField from "./PasswordField";
 import ProfileSection from "./ProfileSection";
 
 export default function PasswordForm() {
-  const { signIn } = useAuth();
+  const { signIn, user } = useAuth();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -50,6 +51,22 @@ export default function PasswordForm() {
       setSaving(false);
     }
   };
+
+  if (user && !user.hasPassword) {
+    return (
+      <ProfileSection title="Contraseña" description="Tu cuenta ingresa con Google y todavía no tiene contraseña.">
+        <Button
+          component={RouterLink}
+          to={`/olvide-mi-contrasena?email=${encodeURIComponent(user.email)}`}
+          variant="outlined"
+          size="large"
+          sx={{ alignSelf: "flex-start" }}
+        >
+          Crear una contraseña
+        </Button>
+      </ProfileSection>
+    );
+  }
 
   return (
     <ProfileSection title="Contraseña" description={`Usá entre ${MIN_PASSWORD} y ${MAX_PASSWORD} caracteres.`}>

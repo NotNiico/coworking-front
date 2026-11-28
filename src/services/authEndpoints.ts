@@ -20,6 +20,7 @@ export interface UserDto {
   organizationName: string | null;
   isActive: boolean;
   mustChangePassword: boolean;
+  hasPassword: boolean;
   createdAt: string;
 }
 
@@ -27,6 +28,9 @@ export const login = (email: string, password: string) =>
   api
     .post<AuthResponseDto>("/auth/login", { email, password, client: "coworking" })
     .then((r) => r.data);
+
+export const externalLogin = (provider: "Google", idToken: string) =>
+  api.post<AuthResponseDto>("/auth/external", { provider, idToken }).then((r) => r.data);
 
 export const registerExternal = (fullName: string, email: string, password: string) =>
   api
