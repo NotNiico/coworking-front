@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Container, Stack, Typography } from "@mui/material";
 import { Link as RouterLink, useSearchParams } from "react-router-dom";
 import PasswordField from "../components/PasswordField";
+import { useAuth } from "../context/auth";
 import { resetPassword } from "../services/authEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
 import { MAX_PASSWORD, MIN_PASSWORD, passwordLengthError } from "../utils/validation";
@@ -25,6 +26,7 @@ function Message({ title, text, action }: { title: string; text: string; action:
 export default function ResetPassword() {
   const [params] = useSearchParams();
   const token = params.get("token");
+  const { user, logout } = useAuth();
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -66,6 +68,7 @@ export default function ResetPassword() {
     setSubmitting(true);
     try {
       await resetPassword(token, password);
+      if (user) await logout();
       setDone(true);
     } catch (err) {
       if (apiErrorStatus(err) === 400) setLinkDead(true);
