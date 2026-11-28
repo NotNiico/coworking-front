@@ -114,7 +114,14 @@ export default function ProfileForm({ user }: { user: UserDto }) {
             setSaved(false);
           }}
           error={(submitted || emailTaken) && Boolean(emailError)}
-          helperText={submitted || emailTaken ? emailError : undefined}
+          helperText={
+            !user.hasPassword
+              ? "Para cambiar el email, primero creá una contraseña en la sección de abajo."
+              : submitted || emailTaken
+                ? emailError
+                : undefined
+          }
+          disabled={!user.hasPassword}
           required
           fullWidth
         />
