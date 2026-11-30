@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#24221F"/>
-  <text x="16" y="23" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#F6F2EA" text-anchor="middle">O</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="28" fill="#24221F"/>
+  <circle cx="60" cy="60" r="22" fill="none" stroke="#F7F4EE" stroke-width="11"/>
+  <path d="M60 38 A22 22 0 0 1 82 60" fill="none" stroke="#A58F72" stroke-width="11"/>
+  <circle cx="102" cy="60" r="6" fill="#F7F4EE"/>
+  <circle cx="81" cy="96.4" r="6" fill="#F7F4EE"/>
+  <circle cx="39" cy="96.4" r="6" fill="#F7F4EE"/>
+  <circle cx="18" cy="60" r="6" fill="#F7F4EE"/>
+  <circle cx="39" cy="23.6" r="6" fill="#F7F4EE"/>
+  <circle cx="81" cy="23.6" r="6" fill="#A58F72"/>
 </svg>
