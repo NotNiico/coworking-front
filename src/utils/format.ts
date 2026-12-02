@@ -22,13 +22,6 @@ export function isSinglePerson(type: SpaceType, capacity: number): boolean {
   return type === "Escritorio" || capacity <= 1;
 }
 
-export function amenityLabels(space: Pick<CoworkingSpaceDto, "hasProjector" | "hasSound">): string[] {
-  const out: string[] = [];
-  if (space.hasProjector) out.push("Proyector");
-  if (space.hasSound) out.push("Sonido");
-  return out;
-}
-
 export function formatDuration(minutes: number): string {
   if (minutes % 60 === 0) return minutes === 60 ? "1 hora" : `${minutes / 60} horas`;
   if (minutes > 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;

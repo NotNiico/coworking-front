@@ -1,17 +1,11 @@
 import type { BusinessHoursDto as BusinessHours } from '../services/coworkingEndpoints';
 
-export const DAYS_AHEAD = 60;
-
 export function pad(n: number) {
   return String(n).padStart(2, '0');
 }
 
 export function dateToStr(d: Date) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-export function todayDateStr() {
-  return dateToStr(new Date());
 }
 
 export function toMinutes(time: string): number {
@@ -21,16 +15,6 @@ export function toMinutes(time: string): number {
 
 export function formatMinutes(minutes: number): string {
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
-}
-
-export function formatDuration(minutes: number): string {
-  if (minutes % 60 === 0) return minutes === 60 ? '1 hora' : `${minutes / 60} horas`;
-  if (minutes > 60) return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-  return `${minutes} minutos`;
-}
-
-export function formatDays(days: number): string {
-  return days === 1 ? '1 día' : `${days} días`;
 }
 
 export interface DateCell {
@@ -71,14 +55,6 @@ export function isClosed(schedule: BusinessHours[], dow: number): boolean {
 export function toServerTime(dateStr: string, minutes: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(y, m - 1, d, 0, minutes, 0).toISOString().slice(0, 19);
-}
-
-export function dayRangeServer(dateStr: string): { from: string; to: string } {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return {
-    from: new Date(y, m - 1, d, 0, 0, 0).toISOString().slice(0, 19),
-    to: new Date(y, m - 1, d + 1, 0, 0, 0).toISOString().slice(0, 19),
-  };
 }
 
 export function windowRangeServer(days: number): { from: string; to: string } {
@@ -173,47 +149,4 @@ export function buildSlots(args: {
   }
 
   return out;
-}
-
-export function freeUnitsByDay(
-  dates: DateCell[],
-  slots: { startTime: string; endTime: string; quantity: number | null }[],
-  totalUnits: number,
-): Map<string, number> {
-  const free = new Map<string, number>();
-  for (const d of dates) {
-    const intervals = busyIntervalsFor(d.iso, slots);
-    free.set(d.iso, totalUnits - peakUsedDuring(intervals, 0, 1440));
-  }
-  return free;
-}
-
-export function bestFreeInDay(args: {
-  intervals: Interval[];
-  totalUnits: number;
-  openMinutes: number;
-  closeMinutes: number;
-  step: number;
-}): number {
-  const { intervals, totalUnits, openMinutes, closeMinutes, step } = args;
-  if (step <= 0 || closeMinutes - openMinutes < step) return 0;
-
-  let best = 0;
-  for (let t = openMinutes; t + step <= closeMinutes; t += step) {
-    best = Math.max(best, totalUnits - peakUsedDuring(intervals, t, t + step));
-  }
-  return best;
-}
-
-export function daysBetween(a: string, b: string): number {
-  const [ay, am, ad] = a.split('-').map(Number);
-  const [by, bm, bd] = b.split('-').map(Number);
-  const start = new Date(ay, am - 1, ad).getTime();
-  const end = new Date(by, bm - 1, bd).getTime();
-  return Math.round((end - start) / 86400000) + 1;
-}
-
-export function ddmm(iso: string): string {
-  const [, m, d] = iso.split('-');
-  return `${d}/${m}`;
 }
