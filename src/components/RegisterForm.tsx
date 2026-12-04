@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Alert, Button, Divider, Stack, TextField } from "@mui/material";
+import { Alert, Button, Stack, TextField } from "@mui/material";
 import { useAuth } from "../context/auth";
 import { registerExternal } from "../services/authEndpoints";
 import { apiErrorMessage, apiErrorStatus } from "../utils/apiError";
@@ -89,9 +89,7 @@ export default function RegisterForm({ onRegistered, onSignInInstead, footer }: 
 
   return (
     <>
-      <SocialSignIn />
-
-      <Divider sx={{ my: 4, color: "text.secondary", fontSize: 14 }}>O</Divider>
+      <SocialSignIn onSignedIn={onRegistered} />
 
       <Stack component="form" onSubmit={submit} spacing={2.5} noValidate>
         {error && <Alert severity="error">{error}</Alert>}

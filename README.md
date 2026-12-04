@@ -82,7 +82,13 @@ Crear `coworking-front/.env`:
 
 ```dotenv
 VITE_API_URL=http://localhost:5247/api
+VITE_GOOGLE_CLIENT_ID=
 ```
+
+`VITE_GOOGLE_CLIENT_ID` es el ID de cliente de OAuth de Google (tipo "Aplicación web", con
+`http://localhost:5174` como origen autorizado). Tiene que ser el mismo que `Google:ClientId` en
+el backend. Si queda vacío, el botón "Continuar con Google" no se muestra y el resto funciona
+igual.
 
 > El backend tiene CORS para `http://localhost:5174`. Si cambiás el puerto, actualizá
 > `Program.cs` del backend.

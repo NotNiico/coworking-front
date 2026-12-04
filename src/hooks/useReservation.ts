@@ -55,6 +55,5 @@ export function useReservation(id: number, enabled: boolean, now: number) {
     loading: current === null && error === null,
     error,
     retry,
-    replace: setReservation,
   };
 }
