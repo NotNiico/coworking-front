@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import {
   cancelReservation,
+  getReservation,
   type CancelReservationResult,
   type CoworkingReservationDto,
 } from "../services/coworkingEndpoints";
@@ -40,12 +41,27 @@ export default function CancelReservationDialog({ reservation, onClose, onCancel
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CancelReservationResult | null>(null);
+  const [current, setCurrent] = useState<CoworkingReservationDto | null>(null);
+
+  useEffect(() => {
+    if (!reservation) return;
+    let ignore = false;
+    getReservation(reservation.id)
+      .catch(() => reservation)
+      .then((fresh) => {
+        if (!ignore) setCurrent(fresh);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [reservation]);
 
   const close = () => {
     if (cancelling) return;
     const done = result !== null;
     setError(null);
     setResult(null);
+    setCurrent(null);
     onClose();
     if (done) onCancelled();
   };
@@ -63,7 +79,8 @@ export default function CancelReservationDialog({ reservation, onClose, onCancel
     }
   };
 
-  const notice = reservation ? refundNotice(reservation) : null;
+  const checked = current !== null && current.id === reservation?.id ? current : null;
+  const notice = checked ? refundNotice(checked) : null;
 
   return (
     <Dialog open={reservation !== null} onClose={close} maxWidth="xs" fullWidth>
@@ -82,7 +99,7 @@ export default function CancelReservationDialog({ reservation, onClose, onCancel
               El horario va a quedar disponible para otras personas. Esta acción no se puede deshacer.
             </DialogContentText>
             {notice && (
-              <Alert severity={reservation?.refundsIfCancelledNow ? "success" : "warning"}>{notice}</Alert>
+              <Alert severity={checked?.refundsIfCancelledNow ? "success" : "warning"}>{notice}</Alert>
             )}
           </Stack>
         )}
